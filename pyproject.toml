@@ -1,27 +1,31 @@
 [build-system]
-requires = ["scikit-build-core>=0.9.0", "pybind11>=2.11.0", "numpy", "scipy"]
+requires = ["scikit-build-core>=1.0", "pybind11>=2.11.0"]
 build-backend = "scikit_build_core.build"
 
 [project]
 name = "cupdlpx"
-version = "0.3.0"
+version = "0.4.1"
 description = "Python bindings for cuPDLPx, a GPU-accelerated first-order solver for large-scale linear programming"
 readme = "README.md"
 license = { text = "Apache-2.0" }
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 authors = [
   { name = "Haihao Lu" },
   { name = "Zedong Peng" },
   { name = "Jinwen Yang" },
   { name = "Bo Tang" }
 ]
-dependencies = ["numpy>=1.21", "scipy>=1.8"]
+dynamic = ["dependencies", "optional-dependencies"]
+
+[[tool.dynamic-metadata]]
+provider = {path = "packaging", module = "metadata_provider"}
 
 [tool.scikit-build]
 build-dir = "build/{wheel_tag}"
 cmake.version = ">=3.24"
 cmake.build-type = "Release"
 wheel.packages = ["python/cupdlpx"]
+install.components = ["python"]
 sdist.include = [
   "CMakeLists.txt",
   "src/**",
@@ -29,6 +33,7 @@ sdist.include = [
   "internal/**",
   "python_bindings/**",
   "python/**",
+  "packaging/metadata_provider.py",
   "pyproject.toml",
   "README.md",
   "LICENSE",
@@ -41,14 +46,12 @@ CUPDLPX_BUILD_STATIC_LIB = "ON"
 CUPDLPX_BUILD_SHARED_LIB = "OFF"
 CUPDLPX_BUILD_CLI = "OFF"
 CUPDLPX_BUILD_TESTS = "OFF"
+CUPDLPX_PYTHON_PIP_CUDA = ""
 
-[project.optional-dependencies]
-test = [
-  "pytest>=8",
-  "pytest-cov>=4",
-  "numpy",
-  "scipy"
-]
+[[tool.scikit-build.overrides]]
+if.env.CUPDLPX_WHEEL_CUDA = "^13"
+inherit.cmake.define = "append"
+cmake.define.CUPDLPX_PYTHON_PIP_CUDA = "13"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

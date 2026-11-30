@@ -1,0 +1,234 @@
+name: Wheels
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "CMakeLists.txt"
+      - "src/**"
+      - "include/**"
+      - "internal/**"
+      - "python/**"
+      - "python_bindings/**"
+      - "packaging/**"
+      - "pyproject.toml"
+      - "test/test_loader.py"
+      - ".github/workflows/wheels.yml"
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wheels-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  wheels:
+    name: ${{ matrix.package }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        package: [cupdlpx, cupdlpx-cu12]
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            repo: x86_64
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            repo: sbsa
+          - package: cupdlpx
+            package-dir: .
+            cuda: "13.5"
+            cuda-pkg: "13-5"
+            test: python -c "from cupdlpx import _core; assert _core.backend == 'cu13', _core.backend; _core.get_default_params()"
+          - package: cupdlpx-cu12
+            package-dir: packaging/cu12
+            cuda: "12.9"
+            cuda-pkg: "12-9"
+            test: python -c "import cupdlpx_cu12._cupdlpx_core as m; m.get_default_params()"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pypa/cibuildwheel@v4.3.5
+        with:
+          package-dir: ${{ matrix.package-dir }}
+          output-dir: wheelhouse
+        env:
+          CIBW_BUILD: ${{ github.event_name == 'pull_request' && 'cp312-manylinux_*' || 'cp311-manylinux_* cp312-manylinux_* cp313-manylinux_* cp314-manylinux_* cp315-manylinux_*' }}
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
+          CIBW_MANYLINUX_AARCH64_IMAGE: manylinux_2_28
+          CIBW_BEFORE_ALL_LINUX: >
+            dnf install -y dnf-plugins-core &&
+            dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel8/${{ matrix.repo }}/cuda-rhel8.repo &&
+            dnf install -y cuda-minimal-build-${{ matrix.cuda-pkg }} libcublas-devel-${{ matrix.cuda-pkg }} libcusparse-devel-${{ matrix.cuda-pkg }} libnvjitlink-devel-${{ matrix.cuda-pkg }}
+          CIBW_ENVIRONMENT_LINUX: >
+            PATH=/usr/local/cuda-${{ matrix.cuda }}/bin:$PATH
+            CUDAToolkit_ROOT=/usr/local/cuda-${{ matrix.cuda }}
+            CUPDLPX_WHEEL_CUDA=${{ matrix.cuda }}
+          CIBW_REPAIR_WHEEL_COMMAND_LINUX: >
+            auditwheel repair -w {dest_dir} {wheel}
+            --exclude 'libcudart.so.*'
+            --exclude 'libcublas.so.*'
+            --exclude 'libcublasLt.so.*'
+            --exclude 'libcusparse.so.*'
+            --exclude 'libnvJitLink.so.*'
+          CIBW_TEST_COMMAND: ${{ matrix.test }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.package }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  integration:
+    name: integration ${{ matrix.arch }}
+    needs: wheels
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: wheels-*-${{ matrix.arch }}
+          path: wheelhouse
+          merge-multiple: true
+
+      - name: Check installation together with PyTorch
+        run: python -m pip install --dry-run torch wheelhouse/cupdlpx-*-cp312-*.whl wheelhouse/cupdlpx_cu12-*-cp312-*.whl
+
+      - name: Install both wheels
+        run: python -m pip install pytest wheelhouse/cupdlpx-*-cp312-*.whl wheelhouse/cupdlpx_cu12-*-cp312-*.whl
+
+      - name: Check backend selection
+        run: |
+          python -c "from cupdlpx import _core; assert _core.backend == 'cu13', _core.backend"
+          CUPDLPX_BACKEND=cu12 python -c "from cupdlpx import _core; assert _core.backend == 'cu12', _core.backend"
+          python - <<'EOF'
+          import ctypes
+          import glob
+          import os
+          import site
+
+          path = glob.glob(os.path.join(site.getsitepackages()[0], "nvidia", "cusparse", "lib", "libcusparse.so.12"))[0]
+          ctypes.CDLL(path, mode=ctypes.RTLD_GLOBAL)
+          from cupdlpx import _core
+
+          assert _core.backend == "cu12", _core.backend
+          EOF
+
+      - name: Run loader tests
+        run: python -m pytest test/test_loader.py -o addopts="" -q
+
+      - name: Check oldest supported CUDA runtimes
+        run: |
+          python -m venv oldest
+          oldest/bin/python -m pip install wheelhouse/cupdlpx-*-cp312-*.whl wheelhouse/cupdlpx_cu12-*-cp312-*.whl \
+            "cuda-toolkit[cudart,cublas,cusparse,nvjitlink]==13.0.*" \
+            "nvidia-cuda-runtime-cu12==12.4.*" "nvidia-cublas-cu12==12.4.*" \
+            "nvidia-cusparse-cu12==12.3.*" "nvidia-nvjitlink-cu12==12.4.*"
+          oldest/bin/python -c "from cupdlpx import _core; assert _core.backend == 'cu13', _core.backend; _core.get_default_params()"
+          CUPDLPX_BACKEND=cu12 oldest/bin/python -c "from cupdlpx import _core; assert _core.backend == 'cu12', _core.backend; _core.get_default_params()"
+
+  sdist:
+    name: sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Check release version
+        if: github.event_name == 'release'
+        run: |
+          python - <<'EOF'
+          import os
+          import re
+          import tomllib
+          import urllib.error
+          import urllib.request
+
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          cmake = open("CMakeLists.txt").read()
+          cmake_version = ".".join(
+              re.search(rf"set\(CUPDLPX_VERSION_{part} (\d+)\)", cmake).group(1) for part in ("MAJOR", "MINOR", "PATCH")
+          )
+          tag = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          if not version == cmake_version == tag:
+              raise SystemExit(f"pyproject {version}, CMake {cmake_version} and tag {tag} must match")
+          for project in ("cupdlpx", "cupdlpx-cu12"):
+              try:
+                  urllib.request.urlopen(f"https://pypi.org/pypi/{project}/{version}/json")
+              except urllib.error.HTTPError as error:
+                  if error.code == 404:
+                      continue
+                  raise
+              raise SystemExit(f"{project} {version} is already on PyPI")
+          EOF
+
+      - name: Build sdist
+        run: pipx run build --sdist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    if: github.event_name == 'workflow_dispatch'
+    needs: [wheels, integration, sdist]
+    runs-on: ubuntu-24.04
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/cupdlpx/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          skip-existing: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'release'
+    needs: [wheels, integration, sdist]
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/cupdlpx/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
