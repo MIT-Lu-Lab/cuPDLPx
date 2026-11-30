@@ -18,7 +18,7 @@ authors = [
 dynamic = ["dependencies", "optional-dependencies"]
 
 [[tool.dynamic-metadata]]
-provider = {path = "packaging", module = "metadata_provider"}
+provider = {path = "python", module = "metadata_provider"}
 
 [tool.scikit-build]
 build-dir = "build/{wheel_tag}"
@@ -32,8 +32,7 @@ sdist.include = [
   "include/**",
   "internal/**",
   "python_bindings/**",
-  "python/**",
-  "packaging/metadata_provider.py",
+  "python/**/*.py",
   "pyproject.toml",
   "README.md",
   "LICENSE",

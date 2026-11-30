@@ -10,7 +10,6 @@ on:
       - "internal/**"
       - "python/**"
       - "python_bindings/**"
-      - "packaging/**"
       - "pyproject.toml"
       - "test/test_loader.py"
       - ".github/workflows/wheels.yml"
@@ -47,7 +46,7 @@ jobs:
             cuda-pkg: "13-5"
             test: python -c "from cupdlpx import _core; assert _core.backend == 'cu13', _core.backend; _core.get_default_params()"
           - package: cupdlpx-cu12
-            package-dir: packaging/cu12
+            package-dir: python/cupdlpx_cu12
             cuda: "12.9"
             cuda-pkg: "12-9"
             test: python -c "import cupdlpx_cu12._cupdlpx_core as m; m.get_default_params()"
