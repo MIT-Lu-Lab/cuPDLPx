@@ -3,8 +3,8 @@
 CUDA 12 backend for [cuPDLPx](https://github.com/MIT-Lu-Lab/cuPDLPx), a
 GPU-accelerated first-order solver for large-scale linear programming.
 
-This package is not meant to be used on its own. Install it through the `cu12`
-extra of `cupdlpx`:
+This package only contains the compiled CUDA 12 extension used by `cupdlpx` and
+has no Python API of its own. Install it through the `cu12` extra of `cupdlpx`:
 
 ```bash
 python -m pip install "cupdlpx[cu12]"
