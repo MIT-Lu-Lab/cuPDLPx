@@ -12,7 +12,13 @@ if(USE_HIP)
 else()
   project(cupdlpx LANGUAGES C CXX)
 
-  find_package(CUDAToolkit REQUIRED)
+  find_package(CUDAToolkit)
+  if(NOT CUDAToolkit_FOUND)
+    message(FATAL_ERROR
+      "cuPDLPx requires the NVIDIA CUDA Toolkit (including nvcc) to build from source. "
+      "Prebuilt wheels are available on PyPI for Linux x86_64 and aarch64. "
+      "For AMD GPUs, configure with -DUSE_HIP=ON.")
+  endif()
   if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND NOT DEFINED ENV{CUDAARCHS})
     set(CMAKE_CUDA_ARCHITECTURES all-major)
   endif()
@@ -22,8 +28,8 @@ else()
 endif()
 
 set(CUPDLPX_VERSION_MAJOR 0)
-set(CUPDLPX_VERSION_MINOR 3)
-set(CUPDLPX_VERSION_PATCH 0)
+set(CUPDLPX_VERSION_MINOR 4)
+set(CUPDLPX_VERSION_PATCH 1)
 
 set(CUPDLPX_VERSION "${CUPDLPX_VERSION_MAJOR}.${CUPDLPX_VERSION_MINOR}.${CUPDLPX_VERSION_PATCH}")
 add_compile_definitions(CUPDLPX_VERSION="${CUPDLPX_VERSION}")
@@ -108,6 +114,11 @@ cmake_dependent_option(CUPDLPX_BUILD_PYTHON "Build the cuPDLPx Python bindings" 
 cmake_dependent_option(CUPDLPX_BUILD_CLI "Build the cuPDLPx command-line executable" ON "CUPDLPX_BUILD_STATIC_LIB" OFF)
 cmake_dependent_option(CUPDLPX_BUILD_TESTS "Build the cuPDLPx test suite" OFF "CUPDLPX_BUILD_STATIC_LIB" OFF)
 
+set(CUPDLPX_PYTHON_PACKAGE_DIR "cupdlpx" CACHE STRING
+    "Python package directory that the extension module is installed into")
+set(CUPDLPX_PYTHON_PIP_CUDA "" CACHE STRING
+    "CUDA major version of the NVIDIA pip runtime wheels the extension module loads; empty to use the system CUDA")
+
 if(WIN32 AND CUPDLPX_BUILD_CLI)
     message(STATUS "Disabling CUPDLPX_BUILD_CLI on Windows (MSVC) due to getopt.h/libgen.h dependency.")
     set(CUPDLPX_BUILD_CLI OFF CACHE BOOL "Build the cuPDLPx command-line executable" FORCE)
@@ -157,6 +168,9 @@ if(NOT TARGET ZLIB::ZLIB)
 endif()
 
 # 2. PSLP Configuration
+if(CUPDLPX_BUILD_PYTHON)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build libraries as shared as opposed to static")
+endif()
 set(PSLP_VERSION_TAG "v0.0.11")
 FetchContent_Declare(
   pslp

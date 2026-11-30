@@ -44,13 +44,15 @@ machine, pass `native`:
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
 ```
 
-The build selects the sparse matrix–vector backend from the cuSPARSE
-version:
+The sparse matrix–vector backend depends on the cuSPARSE version:
 
 | CUDA toolkit | Backend |
 | --- | --- |
 | CUDA 12.4–13.2 | `cusparseSpMV` |
 | CUDA 13.3+ | `cusparseSpMVOp` |
+
+A build with CUDA 13.3 or newer falls back to `cusparseSpMV` when it runs with
+an older cuSPARSE library.
 
 ### ROCm
 

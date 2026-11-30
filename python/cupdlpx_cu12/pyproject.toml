@@ -1,0 +1,46 @@
+[build-system]
+requires = ["scikit-build-core>=1.0", "pybind11>=2.11.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "cupdlpx-cu12"
+dynamic = ["version"]
+description = "CUDA 12 backend for cuPDLPx, for NVIDIA drivers older than CUDA 13 and GPUs older than Turing"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Haihao Lu" },
+  { name = "Zedong Peng" },
+  { name = "Jinwen Yang" },
+  { name = "Bo Tang" }
+]
+dependencies = [
+  "nvidia-cuda-runtime-cu12>=12.4,<13",
+  "nvidia-cublas-cu12>=12.4,<13",
+  "nvidia-cusparse-cu12>=12.3,<13",
+  "nvidia-nvjitlink-cu12>=12.4,<13",
+]
+
+[[tool.dynamic-metadata]]
+provider = "scikit_build_core.metadata.regex"
+field = "version"
+input = "../../pyproject.toml"
+regex = '(?m)^version\s*=\s*"(?P<value>[^"]+)"'
+
+[tool.scikit-build]
+cmake.source-dir = "../.."
+build-dir = "build/{wheel_tag}"
+cmake.version = ">=3.24"
+cmake.build-type = "Release"
+wheel.packages = ["cupdlpx_cu12"]
+install.components = ["python"]
+
+[tool.scikit-build.cmake.define]
+CMAKE_CUDA_STANDARD = "17"
+CUPDLPX_BUILD_PYTHON = "ON"
+CUPDLPX_BUILD_STATIC_LIB = "ON"
+CUPDLPX_BUILD_SHARED_LIB = "OFF"
+CUPDLPX_BUILD_CLI = "OFF"
+CUPDLPX_BUILD_TESTS = "OFF"
+CUPDLPX_PYTHON_PACKAGE_DIR = "cupdlpx_cu12"
+CUPDLPX_PYTHON_PIP_CUDA = "12"
