@@ -6,6 +6,7 @@ build-backend = "scikit_build_core.build"
 name = "cupdlpx-cu12"
 dynamic = ["version"]
 description = "CUDA 12 backend for cuPDLPx, for NVIDIA drivers older than CUDA 13 and GPUs older than Turing"
+readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 authors = [
