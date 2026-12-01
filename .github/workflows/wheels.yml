@@ -9,7 +9,6 @@ on:
       - "include/**"
       - "internal/**"
       - "python/**"
-      - "python_bindings/**"
       - "pyproject.toml"
       - "test/test_loader.py"
       - ".github/workflows/wheels.yml"

@@ -18,7 +18,7 @@
 MINIMIZE = 1
 MAXIMIZE = -1
 
-# Status codes (must match status_to_code in python_bindings/_core_bindings.cpp)
+# Status codes (must match status_to_code in python/bindings/_core_bindings.cpp)
 OPTIMAL                 = 0
 PRIMAL_INFEASIBLE       = 1
 DUAL_INFEASIBLE         = 2
