@@ -359,7 +359,7 @@ if (CUPDLPX_BUILD_PYTHON)
 
     find_package(pybind11 CONFIG REQUIRED)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
-    add_subdirectory(python_bindings)
+    add_subdirectory(python/bindings)
 endif()
 
 # 6. Install Targets

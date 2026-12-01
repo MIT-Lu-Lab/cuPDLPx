@@ -1,4 +1,4 @@
-# python_bindings/CMakeLists.txt
+# python/bindings/CMakeLists.txt
 
 cmake_minimum_required(VERSION 3.24)
 
