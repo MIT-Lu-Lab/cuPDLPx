@@ -55,6 +55,21 @@ and falls back to the CUDA 12 backend otherwise. It also uses the CUDA 12
 backend when another package has already loaded the CUDA 12 cuSPARSE in the
 same process. Set `CUPDLPX_BACKEND=cu12` or `CUPDLPX_BACKEND=cu13` to force one.
 
+Alternatively, install from [conda-forge](https://anaconda.org/conda-forge/cupdlpx):
+
+```bash
+conda install -c conda-forge cupdlpx
+```
+
+Conda packages are available for Linux and Windows on x86_64. Like the wheels,
+they install the CUDA runtime libraries as dependencies, so only an NVIDIA
+driver is needed. Conda picks a CUDA 13 or CUDA 12 build that the installed
+driver supports. To request the CUDA 12 build explicitly:
+
+```bash
+conda install -c conda-forge cupdlpx "cuda-version=12"
+```
+
 Confirm that the package imports:
 
 ```bash
