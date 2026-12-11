@@ -6,7 +6,10 @@ description: Native C data structures, solver lifecycle, parameters, and result 
 
 The C API solves LPs from arrays in host memory. Functions are declared in
 [`include/cupdlpx.h`](https://github.com/MIT-Lu-Lab/cuPDLPx/blob/main/include/cupdlpx.h),
-with public structures and enums in `include/cupdlpx_types.h`.
+with public structures and enums in
+[`include/cupdlpx_types.h`](https://github.com/MIT-Lu-Lab/cuPDLPx/blob/main/include/cupdlpx_types.h).
+An MPS file reader is declared in
+[`include/mps_parser.h`](https://github.com/MIT-Lu-Lab/cuPDLPx/blob/main/include/mps_parser.h).
 
 ## Installation
 
@@ -49,6 +52,18 @@ default:
 | `var_ub` | $n$ | all $+\infty$ |
 | `objective_constant` | 1 | `0.0` |
 | `objective_sense` | 1 | `OBJECTIVE_SENSE_MINIMIZE` |
+
+To load an LP from a `.mps` or `.mps.gz` file instead of arrays, include
+`mps_parser.h` and call `read_mps_file`:
+
+```c
+#include "mps_parser.h"
+
+lp_problem_t *problem = read_mps_file("instance.mps.gz");
+```
+
+`read_mps_file` returns `NULL` if the file cannot be opened or parsed. Free
+the returned problem with `lp_problem_free`.
 
 ## Matrix descriptors
 
@@ -159,6 +174,21 @@ defaults:
 cupdlpx_result_t *result = solve_lp_problem(problem, NULL);
 ```
 
+To check modified parameters before solving, call
+`cupdlpx_validate_parameters`:
+
+```c
+char error_message[256];
+if (cupdlpx_validate_parameters(&params, error_message, sizeof(error_message)) != 0) {
+    fprintf(stderr, "invalid parameters: %s\n", error_message);
+    return 1;
+}
+```
+
+`cupdlpx_validate_parameters` returns `0` when all checked fields are valid
+and a nonzero value otherwise, writing the first violation into
+`error_message` when provided.
+
 See the [parameter reference](../reference/parameters.md#usage) for
 the main fields and defaults.
 
@@ -171,6 +201,7 @@ the main fields and defaults.
 | Termination status | `termination_reason` |
 | Original dimensions | `num_variables`, `num_constraints`, `num_nonzeros` |
 | Reduced dimensions | `num_reduced_variables`, `num_reduced_constraints`, `num_reduced_nonzeros` |
+| Presolve status | `presolve_status` |
 | Primal solution, dual solution, dual slacks | `primal_solution`, `dual_solution`, `reduced_cost` |
 | Objectives | `primal_objective_value`, `dual_objective_value` |
 | Gaps | `objective_gap`, `relative_objective_gap` |
@@ -178,6 +209,7 @@ the main fields and defaults.
 | Dual residuals | `absolute_dual_residual`, `relative_dual_residual` |
 | Iterations | `total_count`, `feasibility_iteration` |
 | Timings | `cumulative_time_sec`, `rescaling_time_sec`, `presolve_time`, `feasibility_polishing_time` |
+| Active-set boost statistics | `asb_raise_count`, `asb_revert_count`, `asb_pi_iterations` |
 | Ray measures | `max_primal_ray_infeasibility`, `max_dual_ray_infeasibility`, `primal_ray_linear_objective`, `dual_ray_objective` |
 
 The arrays remain valid until `cupdlpx_result_free(result)` is called.
@@ -187,6 +219,12 @@ status](../getting-started/results.md) for interpretation.
 
 ## Error handling
 
-Creation and solve functions return `NULL` on failure. Check each returned
-pointer before dereferencing it and release any objects already created on the
-error path.
+`create_lp_problem` and `read_mps_file` return `NULL` when problem
+construction or file parsing fails, and `solve_lp_problem` returns `NULL`
+when `prob` is `NULL`. Check each returned pointer before dereferencing it
+and release any objects already created on the error path.
+
+Invalid solver parameters and GPU runtime errors during the solve do not
+return `NULL`: they terminate the process with `exit(EXIT_FAILURE)`. Call
+`cupdlpx_validate_parameters` before `solve_lp_problem` to handle invalid
+parameters without exiting.

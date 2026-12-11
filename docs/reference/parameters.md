@@ -74,8 +74,11 @@ name, default, type, and allowed values for the selected interface.
     params.verbose = false;
     ```
 
-    Use values in the documented ranges; assigning C fields does not perform
-    the Python interface's runtime parameter validation.
+    Fields live directly on `pdhg_parameters_t` unless noted under
+    `termination_criteria` or `restart_params` in the tables below. Assigning C
+    fields does not validate values immediately; call
+    `cupdlpx_validate_parameters` before `solve_lp_problem` to catch invalid
+    settings without terminating the process.
 
 === "Command line"
 
@@ -104,7 +107,7 @@ name, default, type, and allowed values for the selected interface.
     | `IterationLimit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `OutputFlag`, `LogToConsole` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `TermCheckFreq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `Debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `Debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics (implies `OutputFlag=True`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
 
 === "C and Julia"
 
@@ -114,7 +117,11 @@ name, default, type, and allowed values for the selected interface.
     | `iteration_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `verbose` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `termination_evaluation_frequency` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics (implies `verbose=true`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
+
+    In C, `time_sec_limit` and `iteration_limit` are fields of
+    `params.termination_criteria`; the remaining fields live directly on
+    `pdhg_parameters_t`.
 
 === "Command line"
 
@@ -122,9 +129,9 @@ name, default, type, and allowed values for the selected interface.
     | --- | --- | --- | --- |
     | `--time_limit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
     | `--iter_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
-    | `--verbose`, `--quiet` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
+    | `-v`, `--verbose`<br>`-q`, `--quiet` | `--verbose` | flag | Print progress and the solve summary; pass `-q` or `--quiet` to disable. |
     | `--eval_freq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `--debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `--debug` | Not passed | flag | Print developer diagnostics (implies `--verbose`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
 
 ## Accuracy and termination
 
@@ -143,6 +150,10 @@ name, default, type, and allowed values for the selected interface.
     | `eps_optimal_relative` | `1e-4` | float<br>$(0,\infty)$ | Relative objective-gap tolerance. |
     | `eps_feasible_relative` | `1e-4` | float<br>$(0,\infty)$ | Relative primal and dual feasibility tolerance. |
     | `optimality_norm` | `NORM_TYPE_L2` | `norm_type_t`<br>`NORM_TYPE_L2`, `NORM_TYPE_L_INF` | Norm used by the termination criteria. |
+
+    In C, `eps_optimal_relative` and `eps_feasible_relative` are fields of
+    `params.termination_criteria`; `optimality_norm` lives directly on
+    `pdhg_parameters_t`.
 
 === "Command line"
 
@@ -172,6 +183,10 @@ Residuals are evaluated in the unscaled model; when
     | `infeasibility_detection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
     | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
     | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+
+    In C, `eps_infeasible_relative` and `infeasible_ray_objective_margin` are
+    fields of `params.termination_criteria`; `infeasibility_detection` lives
+    directly on `pdhg_parameters_t`.
 
 === "Command line"
 
@@ -328,6 +343,8 @@ equilibration, so the scaling of the input does not decide the verdict.
     | `k_d` | `0.0` | float<br>$\mathbb R$ | Derivative gain in the primal-weight controller. |
     | `i_smooth` | `0.3` | float<br>$\mathbb R$ | Decay factor for the accumulated integral error. |
 
+    In C, all of these fields live in `params.restart_params`.
+
 === "Command line"
 
     These settings are not exposed by the command-line interface.
@@ -351,11 +368,15 @@ See [Adaptive restart](../algorithm/restart.md) for the restart conditions and
     | `feasibility_polishing` | `false` | boolean<br>`false`, `true` | Run the feasibility-polishing phases after the main solve. |
     | `eps_feas_polish_relative` | `1e-6` | float<br>$(0,\infty)$ | Target relative feasibility residual. |
 
+    In C, `eps_feas_polish_relative` is a field of
+    `params.termination_criteria`; `feasibility_polishing` lives directly on
+    `pdhg_parameters_t`.
+
 === "Command line"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `-f`, `--feasibility_polishing` | `false` | boolean<br>`false`, `true` | Run the feasibility-polishing phases after the main solve. |
+    | `-f`, `--feasibility_polishing` | Not passed | flag | Run the feasibility-polishing phases after the main solve (disabled by default). |
     | `--eps_feas_polish` | `1e-6` | float<br>$(0,\infty)$ | Target relative feasibility residual. |
 
 </div>
