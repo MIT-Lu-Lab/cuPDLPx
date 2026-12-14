@@ -38,7 +38,7 @@ cmake --build build --clean-first --parallel
 
 The default builds for every supported major CUDA architecture (`all-major`),
 so compiling takes a while. To compile faster for only the GPU in the build
-machine, pass `native`:
+machine, pass `native` (or set the `CUDAARCHS` environment variable):
 
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=native
@@ -81,6 +81,12 @@ Both configurations create:
 - `build/cupdlpx`, the command-line solver;
 - a static core library; and
 - a shared `cupdlpx` library.
+
+To install the executable, libraries, and public headers to a prefix:
+
+```bash
+cmake --install build --prefix /path/to/install
+```
 
 ## Usage
 
@@ -141,9 +147,9 @@ The native build exposes the following CMake options:
 | --- | --- | --- |
 | `CUPDLPX_BUILD_STATIC_LIB` | `ON` | Build the static core library. |
 | `CUPDLPX_BUILD_SHARED_LIB` | `ON` | Build the shared library. |
-| `CUPDLPX_BUILD_CLI` | `ON` | Build the `cupdlpx` executable. |
-| `CUPDLPX_BUILD_PYTHON` | `OFF` | Build the Python extension. |
-| `CUPDLPX_BUILD_TESTS` | `OFF` | Build the native test suite. |
+| `CUPDLPX_BUILD_CLI` | `ON` | Build the `cupdlpx` executable (requires `CUPDLPX_BUILD_STATIC_LIB=ON`; disabled automatically on Windows/MSVC). |
+| `CUPDLPX_BUILD_PYTHON` | `OFF` | Build the Python extension (requires `CUPDLPX_BUILD_STATIC_LIB=ON`). |
+| `CUPDLPX_BUILD_TESTS` | `OFF` | Build the native test suite (requires `CUPDLPX_BUILD_STATIC_LIB=ON`). |
 
 For example, build only the shared library:
 

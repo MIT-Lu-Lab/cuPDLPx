@@ -123,16 +123,48 @@ int main(void) {
         return 1;
     }
 
-    printf("termination reason: %d\n", result->termination_reason);
-    printf("objective: %.6f\n", result->primal_objective_value);
-    for (int j = 0; j < result->num_variables; ++j) {
-        printf("x[%d] = %.6f\n", j, result->primal_solution[j]);
+    if (result->termination_reason == TERMINATION_REASON_OPTIMAL) {
+        printf("objective: %.4f\n", result->primal_objective_value);
+        for (int j = 0; j < result->num_variables; ++j) {
+            printf("x[%d] = %.4f\n", j, result->primal_solution[j]);
+        }
+    } else {
+        printf("solver stopped with reason %d\n", result->termination_reason);
     }
 
     cupdlpx_result_free(result);
     lp_problem_free(problem);
     return 0;
 }
+```
+
+Output:
+
+```text
+objective: 3.0000
+x[0] = 1.0000
+x[1] = 2.0000
+```
+
+### Compile and link
+
+After [building cuPDLPx](command-line.md#installation), install the headers
+and libraries to a prefix:
+
+```bash
+cmake --install build --prefix /path/to/install
+```
+
+Then compile and link against the installed shared library (replace `lib` with
+`lib64` if your platform installs libraries there):
+
+```bash
+gcc main.c \
+  -I/path/to/install/include \
+  -L/path/to/install/lib \
+  -Wl,-rpath,/path/to/install/lib \
+  -lcupdlpx -lm -o solve_lp
+./solve_lp
 ```
 
 `cupdlpx_gpu_init_async` creates the CUDA context in a background thread.
@@ -153,7 +185,8 @@ set_start_values(problem, x0, y0);
 ```
 
 The function copies the supplied arrays. Passing `NULL` clears the
-corresponding starting vector.
+corresponding starting vector. If `params.presolve` is left `true`, cuPDLPx
+prints a warning and ignores the starting vectors.
 
 ## Default parameters
 

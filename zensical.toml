@@ -29,6 +29,7 @@ nav = [
     { "C interface" = "guides/c-api.md" },
     { "Log interpretation" = "getting-started/log-interpretation.md" },
     { "Results and status" = "getting-started/results.md" },
+    { "Troubleshooting and tuning" = "getting-started/troubleshooting.md" },
   ] },
   { "Algorithm" = [
     { "Overview" = "algorithm/index.md" },

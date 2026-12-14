@@ -49,7 +49,7 @@ The result contains:
 | Objective gap | Absolute and relative primal–dual gaps. |
 | Primal residual | Absolute and relative violation of the primal constraints. |
 | Dual residual | Absolute and relative violation of $c-A^\top y-r=0$. |
-| Infeasibility information | Primal- and dual-ray quality measures when applicable. |
+| Infeasibility information | Unscaled, $\ell_\infty$-normalized violation and objective of the best primal and dual ray candidates; see [Infeasibility detection](../algorithm/termination.md#infeasibility-detection). |
 | Work statistics | Iteration counts and phase timings. |
 
 With presolve enabled, the reported residuals and objective gap refer to

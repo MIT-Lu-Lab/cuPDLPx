@@ -87,7 +87,26 @@ python -m pip install .
 Building from source requires CMake 3.24+ and a
 [CUDA or ROCm toolchain](command-line.md#build-requirements). Pip builds the
 package locally on platforms without a prebuilt wheel. A source build uses the
-CUDA libraries of the local toolkit.
+local CUDA or ROCm toolkit.
+
+By default, CUDA source builds target every supported major architecture
+(`all-major`). To compile faster for only the local GPU, set `CUDAARCHS`:
+
+```bash
+CUDAARCHS=native python -m pip install .
+```
+
+To build the Python package from source for an AMD GPU with ROCm, pass the
+HIP CMake options through pip:
+
+```bash
+python -m pip install . \
+  -Ccmake.define.USE_HIP=ON \
+  -Ccmake.define.CMAKE_HIP_ARCHITECTURES=gfx90a \
+  -Ccmake.define.CMAKE_PREFIX_PATH=/opt/rocm
+```
+
+Replace `gfx90a` with your target GPU architecture.
 
 ## Read MPS data
 
@@ -345,7 +364,8 @@ model.clearWarmStart()
 ```
 
 To warm-start the solver, disable presolve and provide a primal vector,
-a dual vector, or both:
+a dual vector, or both (if presolve is left enabled, cuPDLPx prints a warning
+and ignores the starting vectors):
 
 ```python
 model.setParam("Presolve", False)

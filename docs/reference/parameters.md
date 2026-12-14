@@ -197,7 +197,9 @@ Residuals are evaluated in the unscaled model; when
     | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
 
 The ray certificate is evaluated on the rescaled problem, after row and column
-equilibration, so the scaling of the input does not decide the verdict.
+equilibration, so the scaling of the input does not decide the verdict. See
+[Infeasibility detection](../algorithm/termination.md#infeasibility-detection)
+for the candidate directions and certificate formulas.
 
 ## Scaling and preprocessing
 
