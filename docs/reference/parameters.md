@@ -196,8 +196,8 @@ Residuals are evaluated in the unscaled model; when
     | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
     | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
 
-The ray certificate is evaluated on the rescaled problem, after row and column
-equilibration, so the scaling of the input does not decide the verdict. See
+cuPDLPx checks ray certificates on the preconditioned problem. Row and
+column equilibration can reduce sensitivity to input scaling. See
 [Infeasibility detection](../algorithm/termination.md#infeasibility-detection)
 for the candidate directions and certificate formulas.
 
@@ -210,7 +210,7 @@ for the candidate directions and certificate formulas.
     | `GeoMeanIters` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `RuizIters` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `UsePCAlpha` | `true` | boolean<br>`false`, `true` | Enable Pock–Chambolle scaling. |
-    | `PCAlpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `PCAlpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `BoundObjRescaling` | `true` | boolean<br>`false`, `true` | Enable objective and bound scaling. |
     | `Presolve` | `true` | boolean<br>`false`, `true` | Enable presolve. |
     | `MatrixZeroTol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -223,7 +223,7 @@ for the candidate directions and certificate formulas.
     | `geometric_mean_iterations` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `l_inf_ruiz_iterations` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `has_pock_chambolle_alpha` | `true` | boolean<br>`false`, `true` | Enable Pock–Chambolle scaling. |
-    | `pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `bound_objective_rescaling` | `true` | boolean<br>`false`, `true` | Enable objective and bound scaling. |
     | `presolve` | `true` | boolean<br>`false`, `true` | Enable presolve. |
     | `matrix_zero_tol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -236,7 +236,7 @@ for the candidate directions and certificate formulas.
     | `--geo_mean_iter` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `--l_inf_ruiz_iter` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `--no_pock_chambolle` | Not passed | flag | Disable Pock–Chambolle scaling (enabled by default). |
-    | `--pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `--pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `--no_bound_obj_rescaling` | Not passed | flag | Disable objective and bound scaling (enabled by default). |
     | `--no_presolve` | Not passed | flag | Disable presolve (enabled by default). |
     | `--matrix_zero_tol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -250,7 +250,7 @@ for the candidate directions and certificate formulas.
     | --- | --- | --- | --- |
     | `SVMaxIter` | `5000` | integer<br>$[1,2^{31}-1]$ | Maximum iterations for estimating $\lVert A\rVert_2$. |
     | `SVTol` | `1e-4` | float<br>$(0,\infty)$ | Stopping tolerance for the norm estimate. |
-    | `ReflectionCoeff` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update; `1.0` uses the fully reflected point $2\widehat x-x$. |
+    | `ReflectionCoeff` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update (typically in $(0,1]$; `0.5` recovers unreflected Halpern PDHG and `1.0` uses the fully reflected point $2\widehat x-x$). |
 
 === "C and Julia"
 
@@ -258,7 +258,7 @@ for the candidate directions and certificate formulas.
     | --- | --- | --- | --- |
     | `sv_max_iter` | `5000` | integer<br>$[1,2^{31}-1]$ | Maximum iterations for estimating $\lVert A\rVert_2$. |
     | `sv_tol` | `1e-4` | float<br>$(0,\infty)$ | Stopping tolerance for the norm estimate. |
-    | `reflection_coefficient` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update; `1.0` uses the fully reflected point $2\widehat x-x$. |
+    | `reflection_coefficient` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update (typically in $(0,1]$; `0.5` recovers unreflected Halpern PDHG and `1.0` uses the fully reflected point $2\widehat x-x$). |
 
 === "Command line"
 
@@ -325,10 +325,10 @@ for the candidate directions and certificate formulas.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `RestartArtificialThresh` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count. |
-    | `RestartSufficientReduction` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction. |
-    | `RestartNecessaryReduction` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart. |
-    | `RestartKp` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller. |
+    | `RestartArtificialThresh` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count (typically in $(0,1]$). |
+    | `RestartSufficientReduction` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction (typically in $(0,1)$ and below `RestartNecessaryReduction`). |
+    | `RestartNecessaryReduction` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart (typically in $(0,1)$ and above `RestartSufficientReduction`). |
+    | `RestartKp` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller (typically nonnegative). |
 
     The Python interface does not expose the integral gain, derivative gain,
     or integral decay. Their defaults are listed in the C and Julia tab.
@@ -337,13 +337,13 @@ for the candidate directions and certificate formulas.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `artificial_restart_threshold` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count. |
-    | `sufficient_reduction_for_restart` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction. |
-    | `necessary_reduction_for_restart` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart. |
-    | `k_p` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller. |
-    | `k_i` | `0.01` | float<br>$\mathbb R$ | Integral gain in the primal-weight controller. |
-    | `k_d` | `0.0` | float<br>$\mathbb R$ | Derivative gain in the primal-weight controller. |
-    | `i_smooth` | `0.3` | float<br>$\mathbb R$ | Decay factor for the accumulated integral error. |
+    | `artificial_restart_threshold` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count (typically in $(0,1]$). |
+    | `sufficient_reduction_for_restart` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction (typically in $(0,1)$ and below `necessary_reduction_for_restart`). |
+    | `necessary_reduction_for_restart` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart (typically in $(0,1)$ and above `sufficient_reduction_for_restart`). |
+    | `k_p` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller (typically nonnegative). |
+    | `k_i` | `0.01` | float<br>$\mathbb R$ | Integral gain in the primal-weight controller (typically nonnegative). |
+    | `k_d` | `0.0` | float<br>$\mathbb R$ | Derivative gain in the primal-weight controller (typically nonnegative). |
+    | `i_smooth` | `0.3` | float<br>$\mathbb R$ | Decay factor for the accumulated integral error (typically in $[0,1]$). |
 
     In C, all of these fields live in `params.restart_params`.
 

@@ -18,8 +18,76 @@ hide:
 Supports NVIDIA GPUs via CUDA and AMD GPUs via ROCm.
 
 <div class="cupdlpx-home__actions">
-  <a class="md-button md-button--primary" href="getting-started/">Get started</a>
-  <a class="md-button" href="algorithm/">Algorithm overview</a>
+  <a class="md-button md-button--primary" href="getting-started/index.html">Get started</a>
+  <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
+</div>
+
+<div class="cupdlpx-home__install" markdown>
+
+**Python 3.11+** · Linux (x86_64 or aarch64) · NVIDIA CUDA 13
+
+```bash
+pip install cupdlpx
+```
+
+[CUDA 12.4+](guides/python.md#cuda-12) ·
+[AMD ROCm](guides/python.md#build-from-source) ·
+[conda-forge](guides/python.md#conda-forge) ·
+[Julia](guides/julia.md) · [C library](guides/c-api.md) ·
+[CLI](guides/command-line.md)
+
+</div>
+
+</div>
+
+</section>
+
+<section class="cupdlpx-home__highlights" markdown>
+
+<div class="cupdlpx-home__grid" markdown>
+
+<div class="cupdlpx-home__card" markdown>
+
+### Restarted Halpern PDHG
+
+Reflected Halpern updates, fixed-point-error adaptive restarts, PID-controlled
+primal weights, and active-set step size boosting.
+
+[Algorithm overview](algorithm/index.md)
+
+</div>
+
+<div class="cupdlpx-home__card" markdown>
+
+### Built for modern GPUs
+
+Non-transposed CSR SpMV (`cusparseSpMVOp`, `cusparseSpMV`, `hipsparseSpMV`),
+fused primal–dual kernels, and CUDA/HIP Graphs.
+
+[Implementation](implementation/index.md)
+
+</div>
+
+<div class="cupdlpx-home__card" markdown>
+
+### Python, Julia, C, and the CLI
+
+All four interfaces support PSLP presolve, ray-based infeasibility detection,
+and optional feasibility polishing.
+
+[Get started](getting-started/index.md)
+
+</div>
+
+<div class="cupdlpx-home__card" markdown>
+
+### Research and citation
+
+Apache 2.0 licensed, backed by our computational and theoretical papers on
+restarted Halpern PDHG for linear programming.
+
+[Papers & citation](citation.md) · [GitHub](https://github.com/MIT-Lu-Lab/cuPDLPx)
+
 </div>
 
 </div>

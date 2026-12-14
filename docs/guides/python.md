@@ -27,77 +27,74 @@ for supported GPUs and required CUDA or ROCm versions.
 
 ## Installation
 
-Install from PyPI:
+### CUDA 13
+
+The default PyPI wheel targets NVIDIA GPUs with compute capability 7.5
+(Turing) or newer and a driver that supports CUDA 13 (R580 or newer).
 
 ```bash
 python -m pip install cupdlpx
 ```
 
-Prebuilt wheels are available for Linux on x86_64 and aarch64. They install
-the CUDA runtime libraries from PyPI, so only an NVIDIA driver is needed, not a
-CUDA Toolkit. The default wheel targets CUDA 13 and requires a driver that
-supports CUDA 13 (R580 or newer) and a GPU with compute capability 7.5
-(Turing) or newer. It works with any CUDA 13 runtime from PyPI, so it can share
-an environment with other packages such as PyTorch, and uses `cusparseSpMVOp`
-when the installed cuSPARSE comes from CUDA 13.3 or newer.
+Prebuilt wheels for Linux on x86_64 and aarch64 install the CUDA runtime
+libraries from PyPI. You can use any CUDA 13 runtime from PyPI without
+installing a separate CUDA Toolkit. cuPDLPx uses `cusparseSpMVOp` when the
+installed cuSPARSE comes from CUDA 13.3 or newer.
 
-For older drivers or GPUs, also install the CUDA 12 backend, which requires a
-driver that supports CUDA 12.4 or newer (R550 or newer) and a GPU with compute
-capability 5.0 (Maxwell) or newer:
+### CUDA 12
+
+For older NVIDIA drivers or GPUs on Linux (x86_64 or aarch64), install the
+CUDA 12 backend alongside the default wheel. It requires a driver that
+supports CUDA 12.4 or newer (R550 or newer) and a GPU with compute
+capability 5.0 (Maxwell) or newer.
 
 ```bash
 python -m pip install "cupdlpx[cu12]"
 ```
 
-This installs the CUDA 12 runtime libraries in addition to the CUDA 13 ones.
-`import cupdlpx` picks the CUDA 13 backend when the driver and GPU 0 support it
-and falls back to the CUDA 12 backend otherwise. It also uses the CUDA 12
-backend when another package has already loaded the CUDA 12 cuSPARSE in the
-same process. Set `CUPDLPX_BACKEND=cu12` or `CUPDLPX_BACKEND=cu13` to force one.
+This installs both CUDA runtimes. By default, `import cupdlpx` tries CUDA 13
+first and falls back to CUDA 12 if the driver or GPU 0 requires it. If another
+package has already loaded cuSPARSE from CUDA 12 in the same process, the
+CUDA 12 backend requires that library to be at least version 12.3.0. See
+[Python CUDA backend conflicts](../getting-started/troubleshooting.md#python-cuda-backend-conflicts)
+for backend selection and version checks.
 
-Alternatively, install from [conda-forge](https://anaconda.org/conda-forge/cupdlpx):
+### conda-forge
+
+The [conda-forge package](https://anaconda.org/conda-forge/cupdlpx) is
+available for Linux and Windows on x86_64.
 
 ```bash
 conda install -c conda-forge cupdlpx
 ```
 
-Conda packages are available for Linux and Windows on x86_64. Like the wheels,
-they install the CUDA runtime libraries as dependencies, so only an NVIDIA
-driver is needed. Conda picks a CUDA 13 or CUDA 12 build that the installed
-driver supports. To request the CUDA 12 build explicitly:
+Conda installs the CUDA runtime libraries and picks a CUDA 13 or CUDA 12
+build that the installed NVIDIA driver supports. To request the CUDA 12
+build explicitly, specify `cuda-version=12`.
 
 ```bash
 conda install -c conda-forge cupdlpx "cuda-version=12"
 ```
 
-Confirm that the package imports:
+### Build from source
 
-```bash
-python -c "import cupdlpx; print(cupdlpx.__version__)"
-```
+If PyPI has no compatible wheel, `python -m pip install cupdlpx` tries to
+build from the source distribution using CUDA by default.
 
-To install the current source tree instead:
+For AMD GPUs, build from source with ROCm. For NVIDIA GPUs, you can build
+with your local CUDA Toolkit. Both builds require CMake 3.24+ and the
+[corresponding toolchain](command-line.md#build-requirements).
+Clone the repository, then follow the instructions for your GPU.
 
 ```bash
 git clone https://github.com/MIT-Lu-Lab/cuPDLPx.git
 cd cuPDLPx
-python -m pip install .
 ```
 
-Building from source requires CMake 3.24+ and a
-[CUDA or ROCm toolchain](command-line.md#build-requirements). Pip builds the
-package locally on platforms without a prebuilt wheel. A source build uses the
-local CUDA or ROCm toolkit.
+#### AMD ROCm
 
-By default, CUDA source builds target every supported major architecture
-(`all-major`). To compile faster for only the local GPU, set `CUDAARCHS`:
-
-```bash
-CUDAARCHS=native python -m pip install .
-```
-
-To build the Python package from source for an AMD GPU with ROCm, pass the
-HIP CMake options through pip:
+Pass the HIP CMake options through pip. Replace `gfx90a` with your target
+GPU architecture.
 
 ```bash
 python -m pip install . \
@@ -106,7 +103,25 @@ python -m pip install . \
   -Ccmake.define.CMAKE_PREFIX_PATH=/opt/rocm
 ```
 
-Replace `gfx90a` with your target GPU architecture.
+#### NVIDIA CUDA
+
+The default CUDA build targets every supported major architecture (`all-major`).
+
+```bash
+python -m pip install .
+```
+
+To compile faster for only the local GPU, set `CUDAARCHS` to `native`.
+
+```bash
+CUDAARCHS=native python -m pip install .
+```
+
+### Verify the installation
+
+```bash
+python -c "import cupdlpx; print(cupdlpx.__version__)"
+```
 
 ## Read MPS data
 

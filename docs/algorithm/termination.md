@@ -180,7 +180,7 @@ after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
     &=\sum_{i:\,\widetilde\ell_{c,i}>-\infty}\lvert\widetilde\ell_{c,i}\widetilde y_i^+\rvert
     +\sum_{i:\,\widetilde u_{c,i}<\infty}\lvert\widetilde u_{c,i}\widetilde y_i^-\rvert
     +\sum_{j:\,\widetilde\ell_{v,j}>-\infty}\lvert\widetilde\ell_{v,j}\widetilde r_j^+\rvert
-    +\sum_{j:\,\widetilde u_{v,j}<\infty}\lvert\widetilde u_{v,j}\widetilde r_j^-\rvert.
+    +\sum_{j:\,\widetilde u_{v,j}<\infty}\lvert\widetilde u_{v,j}\widetilde r_j^-\rvert,
     \end{aligned}
     $$
 
@@ -197,13 +197,15 @@ after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
     $$
 
 In both ratios, a zero denominator yields certificate error $0$ when the
-numerator is $0$ and $+\infty$ otherwise. Evaluating the violation relative to
-the ray activity $|\widetilde A|\,|\widetilde d|$ (or
-$|\widetilde A^\top|\,|\widetilde y|$) in the equilibrated problem makes the
-criterion invariant to objective scaling and prevents a single large row or
-column from masking a constraint violation. The objective margin $\delta$
-prevents numerical cancellation from triggering a false sign test; setting
-$\delta=0$ reduces the objective check to a strict sign test.
+numerator is $0$ and $+\infty$ otherwise. For a fixed candidate, multiplying
+the objective by a positive constant leaves the certificate test unchanged.
+Row and column equilibration reduces the risk that a large row or column
+masks a violation elsewhere. This can still happen because the maximum
+violation and the maximum ray activity can occur at different indices.
+
+The objective margin $\delta$ reduces the risk of a false sign test due to
+numerical cancellation. Setting $\delta=0$ reduces the objective check to a
+strict sign test.
 
 ### Candidate selection and reported statistics
 

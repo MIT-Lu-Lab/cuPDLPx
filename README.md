@@ -27,6 +27,31 @@ Our work is presented in two papers:
 
 For installation instructions, examples, solver parameters, and algorithm details, see the [cuPDLPx documentation](https://mit-lu-lab.github.io/cuPDLPx/).
 
+## Quick install
+
+The default PyPI wheel targets CUDA 13 on Linux (x86_64 or aarch64) with Python 3.11+.
+
+```bash
+pip install cupdlpx
+```
+
+For CUDA 12.4+, use `pip install "cupdlpx[cu12]"`. For AMD GPUs, follow the [ROCm build instructions](https://mit-lu-lab.github.io/cuPDLPx/guides/python.html#build-from-source).
+
+On Linux and Windows (x86_64), you can also install from conda-forge.
+
+```bash
+conda install -c conda-forge cupdlpx
+```
+
+Install JuMP and CuPDLPx from the [Julia](https://mit-lu-lab.github.io/cuPDLPx/guides/julia.html#installation) REPL.
+
+```julia
+import Pkg
+Pkg.add(["JuMP", "CuPDLPx"])
+```
+
+See the [Get started guide](https://mit-lu-lab.github.io/cuPDLPx/getting-started/index.html) for C and command-line usage.
+
 ## Interfaces
 
 | Interface | Description |

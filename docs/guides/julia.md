@@ -15,15 +15,14 @@ for supported GPUs and required CUDA or ROCm versions.
 
 ## Installation
 
-Install CuPDLPx.jl from the Julia package manager:
+Install both packages used in the quickstart in your active Julia environment.
 
 ```julia
 import Pkg
-Pkg.add("CuPDLPx")
+Pkg.add(["JuMP", "CuPDLPx"])
 ```
 
-The package installs the cuPDLPx binaries automatically; a separate source
-build is not normally required.
+CuPDLPx.jl installs the cuPDLPx binaries automatically.
 
 ## Quickstart
 

@@ -104,20 +104,25 @@ If a large instance runs out of GPU memory:
 
 ## Python CUDA backend conflicts
 
-If `import cupdlpx` raises `ImportError: No usable cuPDLPx GPU backend`:
+If `import cupdlpx` raises `ImportError: No usable cuPDLPx GPU backend`,
+check the driver, GPU, and cuSPARSE versions in the error message.
 
-- **Older NVIDIA driver or GPU:** the default PyPI wheel targets CUDA 13
-  (driver R580+ and compute capability 7.5+). Install the CUDA 12 backend for
-  drivers supporting CUDA 12.4+ (R550+) or Maxwell/Pascal/Volta GPUs:
+- **Older NVIDIA driver or GPU.** The default PyPI wheel targets CUDA 13
+  (driver R580+ and compute capability 7.5+). The CUDA 12 backend requires
+  a driver supporting CUDA 12.4+ (R550+) and compute capability 5.0+.
 
     ```bash
     python -m pip install "cupdlpx[cu12]"
     ```
 
-- **Coexistence with PyTorch or other CUDA 12 packages:** if another package
-  loads CUDA 12 `libcusparse` earlier in the same Python process, `cupdlpx`
-  automatically falls back to the `cu12` backend when `cupdlpx[cu12]` is
-  installed. Without `cupdlpx[cu12]`, importing `cupdlpx` after a CUDA 12
-  package fails with a cuSPARSE version conflict.
-- **Manual override:** set `CUPDLPX_BACKEND=cu12` or `CUPDLPX_BACKEND=cu13`
-  (or `CUPDLPX_BACKEND=source` for a source build) to force a specific backend.
+- **cuSPARSE already loaded.** On Linux, the default CUDA 13 wheel conflicts
+  with `libcusparse` from CUDA 12 if PyTorch or another package has already
+  loaded it. Without the CUDA 12 backend, `import cupdlpx` fails. If the
+  loaded cuSPARSE version is **12.3.0 or newer**, install `cupdlpx[cu12]`
+  using the command above. cuPDLPx then selects `cu12` automatically. For
+  older versions, update the package that loads cuSPARSE and restart Python,
+  or run cuPDLPx in a separate environment.
+- **Manual selection.** Set `CUPDLPX_BACKEND=cu12`, `CUPDLPX_BACKEND=cu13`,
+  or `CUPDLPX_BACKEND=source` (for a source build) before importing cuPDLPx.
+  The loader still checks the compatibility of any cuSPARSE library already
+  loaded in the process.

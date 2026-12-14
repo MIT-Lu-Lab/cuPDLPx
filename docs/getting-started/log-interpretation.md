@@ -144,10 +144,12 @@ Estimating step size
 
 </div>
 
-Power iteration estimates the largest singular value $\lVert A\rVert_2$ of
-the scaled constraint matrix and sets the initial step size
-$\eta = 0.998 / \lVert A\rVert_2$. The parenthesized status is `converged`,
-`not converged`, or `degenerate`. See [Step size](../algorithm/step-size.md).
+Power iteration estimates the largest singular value of the scaled constraint
+matrix. For both `converged` and `not converged`, cuPDLPx divides `0.998` by
+the final estimate to set the initial step size. A `degenerate` result means
+the estimate is unusable, so cuPDLPx sets the step size to `1.0`. If the
+matrix has no nonzero entries, cuPDLPx skips this log section and also uses
+`1.0`. See [Step size](../algorithm/step-size.md).
 
 ## Progress table
 

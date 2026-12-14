@@ -18,7 +18,10 @@ $$
 $$
 
 The spectral norm is estimated by power iteration on $AA^\top$ after
-[preconditioning](preconditioning.md).
+[preconditioning](preconditioning.md). If the matrix has no nonzero entries
+or the estimate is [degenerate](../getting-started/log-interpretation.md#step-size-estimation),
+cuPDLPx uses $\eta=1$.
+
 The primal and dual step sizes are
 
 $$

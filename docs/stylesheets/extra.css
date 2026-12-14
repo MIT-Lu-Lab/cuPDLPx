@@ -5,7 +5,6 @@
 
 /* Documentation-first landing page, inspired by Zensical's home layout. */
 body:has(.cupdlpx-home) {
-  --cupdlpx-home-chrome-height: 4.8rem;
   --cupdlpx-ink-strong: hsl(218 40% 12%);
   --cupdlpx-ink: hsl(218 28% 24%);
   --cupdlpx-ink-muted: hsl(218 18% 40%);
@@ -81,13 +80,12 @@ body:has(.cupdlpx-home) .md-footer__inner {
   box-sizing: border-box;
   display: flex;
   margin: 0;
-  min-height: calc(80svh - var(--cupdlpx-home-chrome-height));
   padding: clamp(
       var(--cupdlpx-space-2xl),
-      5vh,
+      7vh,
       var(--cupdlpx-space-3xl)
     )
-    0 var(--cupdlpx-space-3xl);
+    0 var(--cupdlpx-space-xl);
 }
 
 .md-typeset .cupdlpx-home__hero-inner {
@@ -182,10 +180,61 @@ body:has(.cupdlpx-home) .md-footer__inner {
   transform: translateX(0.15rem);
 }
 
-@media screen and (max-width: 76.2344em) {
-  body:has(.cupdlpx-home) {
-    --cupdlpx-home-chrome-height: 2.4rem;
-  }
+.md-typeset .cupdlpx-home__install {
+  margin-top: var(--cupdlpx-space-xl);
+  max-width: 30rem;
+}
+
+.md-typeset .cupdlpx-home__install .highlight {
+  margin: 0;
+}
+
+.md-typeset .cupdlpx-home__install > p {
+  color: var(--cupdlpx-ink-muted);
+  font-size: 0.85rem;
+  margin: var(--cupdlpx-space-sm) 0;
+}
+
+.md-typeset .cupdlpx-home__highlights {
+  margin: 0 auto;
+  max-width: 61rem;
+  padding: var(--cupdlpx-space-lg) 0 var(--cupdlpx-space-3xl);
+  width: calc(100% - 3rem);
+}
+
+.md-typeset .cupdlpx-home__grid {
+  display: grid;
+  gap: var(--cupdlpx-space-lg);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.md-typeset .cupdlpx-home__card {
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  padding: var(--cupdlpx-space-lg);
+}
+
+.md-typeset .cupdlpx-home__card h3 {
+  color: var(--cupdlpx-ink-strong);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 var(--cupdlpx-space-sm);
+}
+
+.md-typeset .cupdlpx-home__card p {
+  color: var(--cupdlpx-ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.md-typeset .cupdlpx-home__card p:last-child {
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: auto;
+  padding-top: var(--cupdlpx-space-md);
 }
 
 @media screen and (max-width: 44.9844em) {
@@ -194,7 +243,11 @@ body:has(.cupdlpx-home) .md-footer__inner {
   }
 
   .md-typeset .cupdlpx-home__hero {
-    padding-block: var(--cupdlpx-space-2xl);
+    padding-block: var(--cupdlpx-space-2xl) var(--cupdlpx-space-lg);
+  }
+
+  .md-typeset .cupdlpx-home__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
