@@ -1,5 +1,5 @@
 ---
-description: Primal feasibility, dual feasibility, and objective-gap termination checks used by cuPDLPx.
+description: Optimality conditions, infeasibility detection, dual-slack recovery, and check frequency in cuPDLPx.
 ---
 
 # Termination criteria
@@ -104,6 +104,128 @@ $1+\lVert c\rVert_2$ use the unscaled data. When presolve is enabled,
 [postsolve](presolve.md#postsolve) then recovers the original model's
 solution vectors.
 
+## Infeasibility detection
+
+When an LP is primal or dual infeasible, PDHG iterates diverge along the
+infimal displacement vector, whose primal and dual components yield Farkas
+infeasibility certificates<sup>[\[2\]](#ref-applegate-infeas),[\[3\]](#ref-lu-yang)</sup>.
+cuPDLPx detects infeasibility directly from the iterates without a separate
+phase-one solve.
+
+### Candidate directions
+
+At each termination check, cuPDLPx forms three candidate directions from the
+scaled iterates, where $z=(x^{n,k},y^{n,k})$,
+$\widehat z=(\widehat x^{n,k+1},\widehat y^{n,k+1})$ is the PDHG iterate, and
+$z^0=(x^{n,0},y^{n,0})$ is the epoch anchor:
+
+- the single-step difference $\widehat z - z$,
+- the PDHG iterate $\widehat z$, and
+- the epoch displacement $\widehat z - z^0$.
+
+The primal component of each candidate is projected onto the variable-bound
+recession cone ($d_j\ge 0$ when $\ell_{v,j}>-\infty$, $d_j\le 0$ when
+$u_{v,j}<\infty$, so $d_j=0$ when both bounds are finite) to test for dual
+infeasibility. The dual component is projected onto $\mathcal Y$ (the
+[dual sign cone](index.md#dual-problem)) to test for primal infeasibility.
+
+### Ray certificates
+
+The certificates are checked on the **rescaled** LP
+$(\widetilde A,\widetilde c,\widetilde\ell_c,\widetilde u_c,\widetilde\ell_v,\widetilde u_v)$
+after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
+[`eps_infeasible_relative`](../reference/parameters.md#infeasibility-detection)
+(default `1e-8`) and $\delta$ be
+[`infeasible_ray_objective_margin`](../reference/parameters.md#infeasibility-detection)
+(default `1e-8`).
+
+- **Dual infeasibility (primal ray $\widetilde d$).** Define the row violation
+
+    $$
+    v_i(\widetilde A\widetilde d)
+    =\mathbf 1_{\{\widetilde\ell_{c,i}>-\infty\}}\max\bigl(-(\widetilde A\widetilde d)_i,0\bigr)
+    +\mathbf 1_{\{\widetilde u_{c,i}<\infty\}}\max\bigl((\widetilde A\widetilde d)_i,0\bigr).
+    $$
+
+    The ray certifies dual infeasibility when
+
+    $$
+    -\widetilde c^{\,\top}\widetilde d > 0,
+    \qquad
+    -\widetilde c^{\,\top}\widetilde d \ge \delta\,|\widetilde c|^{\top}|\widetilde d|,
+    \qquad
+    \frac{\max_i v_i(\widetilde A\widetilde d)}{\max_i (|\widetilde A|\,|\widetilde d|)_i}
+    \le \varepsilon_{\mathrm{infeas}}.
+    $$
+
+- **Primal infeasibility (dual ray $\widetilde y$, with $\widetilde r=-\widetilde A^\top\widetilde y$).**
+    Define the dual-slack sign violation against $\mathcal R$:
+
+    $$
+    w_j(\widetilde r)
+    =\mathbf 1_{\{\widetilde\ell_{v,j}=-\infty\}}\max(\widetilde r_j,0)
+    +\mathbf 1_{\{\widetilde u_{v,j}=\infty\}}\max(-\widetilde r_j,0),
+    $$
+
+    and the dual-ray objective and its absolute-term sum over finite bounds:
+
+    $$
+    \begin{aligned}
+    \Omega(\widetilde y)
+    &=\sum_{i:\,\widetilde\ell_{c,i}>-\infty}\widetilde\ell_{c,i}\widetilde y_i^+
+    -\sum_{i:\,\widetilde u_{c,i}<\infty}\widetilde u_{c,i}\widetilde y_i^-
+    +\sum_{j:\,\widetilde\ell_{v,j}>-\infty}\widetilde\ell_{v,j}\widetilde r_j^+
+    -\sum_{j:\,\widetilde u_{v,j}<\infty}\widetilde u_{v,j}\widetilde r_j^-,\\
+    \Omega_{\mathrm{abs}}(\widetilde y)
+    &=\sum_{i:\,\widetilde\ell_{c,i}>-\infty}\lvert\widetilde\ell_{c,i}\widetilde y_i^+\rvert
+    +\sum_{i:\,\widetilde u_{c,i}<\infty}\lvert\widetilde u_{c,i}\widetilde y_i^-\rvert
+    +\sum_{j:\,\widetilde\ell_{v,j}>-\infty}\lvert\widetilde\ell_{v,j}\widetilde r_j^+\rvert
+    +\sum_{j:\,\widetilde u_{v,j}<\infty}\lvert\widetilde u_{v,j}\widetilde r_j^-\rvert,
+    \end{aligned}
+    $$
+
+    where $t^+=\max(t,0)$ and $t^-=\max(-t,0)$ componentwise. The ray certifies
+    primal infeasibility when
+
+    $$
+    \Omega(\widetilde y) > 0,
+    \qquad
+    \Omega(\widetilde y) \ge \delta\,\Omega_{\mathrm{abs}}(\widetilde y),
+    \qquad
+    \frac{\max_j w_j(-\widetilde A^\top\widetilde y)}{\max_j (|\widetilde A^\top|\,|\widetilde y|)_j}
+    \le \varepsilon_{\mathrm{infeas}}.
+    $$
+
+The ratio in the last condition of each test is the **certificate error**.
+A zero denominator yields certificate error $0$ when the numerator is $0$
+and $+\infty$ otherwise. For a fixed candidate, multiplying
+the objective by a positive constant leaves the certificate test unchanged.
+Row and column equilibration reduces the risk that a large row or column
+masks a violation elsewhere. This can still happen because the maximum
+violation and the maximum ray activity can occur at different indices.
+
+The objective margin $\delta$ reduces the risk of a false sign test due to
+numerical cancellation. Setting $\delta=0$ reduces the objective check to a
+strict sign test.
+
+### Candidate selection and reported statistics
+
+On each side, cuPDLPx selects the candidate that passes its objective margin
+with the smallest certificate error (or the first candidate if none passes).
+At each check, optimality is tested before primal infeasibility, which is
+tested before dual infeasibility. Disabling
+[`infeasibility_detection`](../reference/parameters.md#infeasibility-detection)
+or setting `eps_infeasible_relative` to `0` skips candidate evaluation and
+avoids storing $|\widetilde A|$ and $|\widetilde A^\top|$ on the GPU.
+
+For the selected candidate, the solver undoes the scaling, divides the ray
+by its $\ell_\infty$ norm, and reports the resulting maximum violation and
+objective (`MaxPrimalRayInfeas`, `PrimalRayLinObj`,
+`MaxDualRayInfeas`, and `DualRayObj` in Python; `max_primal_ray_infeasibility`,
+`primal_ray_linear_objective`, `max_dual_ray_infeasibility`, and
+`dual_ray_objective` in C). For maximization problems, the reported ray
+objectives are negated to match the original objective sense.
+
 ## Check frequency
 
 cuPDLPx checks optimality, infeasibility, and restart criteria every `200`
@@ -118,8 +240,10 @@ for execution between checks.
 
 ## Parameters
 
-See [Parameters](../reference/parameters.md#accuracy-and-termination) for
-the tolerances and norm, and
+See [Accuracy and termination](../reference/parameters.md#accuracy-and-termination)
+for optimality tolerances and norms,
+[Infeasibility detection](../reference/parameters.md#infeasibility-detection)
+for ray-certificate settings, and
 [Limits and logging](../reference/parameters.md#limits-and-logging) for the
 check interval.
 
@@ -128,3 +252,13 @@ check interval.
 <span id="ref-cupdlpx">\[1\]</span> Haihao Lu, Zedong Peng, and Jinwen Yang.
 [*cuPDLPx: A Further Enhanced GPU-Based First-Order Solver for Linear
 Programming*](https://arxiv.org/abs/2507.14051), 2025.
+
+<span id="ref-applegate-infeas">\[2\]</span> David Applegate, Mateo Díaz,
+Haihao Lu, and Miles Lubin.
+[*Infeasibility Detection with Primal-Dual Hybrid Gradient for Large-Scale
+Linear Programming*](https://doi.org/10.1137/22M1510467).
+*SIAM Journal on Optimization*, 34(1), 2024.
+
+<span id="ref-lu-yang">\[3\]</span> Haihao Lu and Jinwen Yang.
+[*Restarted Halpern PDHG for Linear Programming*](https://arxiv.org/abs/2407.16144),
+2024.

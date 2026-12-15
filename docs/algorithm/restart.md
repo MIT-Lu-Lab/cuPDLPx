@@ -14,7 +14,7 @@ For the PDHG operator $\mathcal T$, define the fixed-point error of a point
 $(x,y)$ as
 
 $$
-r(x,y)=\left\lVert (x,y)-\mathcal T(x,y)\right\rVert_P,
+\mathcal E(x,y)=\left\lVert (x,y)-\mathcal T(x,y)\right\rVert_P,
 $$
 
 where $P$ is the canonical PDHG metric:
@@ -27,8 +27,8 @@ A & \dfrac{1}{\eta\omega}I
 \end{bmatrix}\succ0.
 $$
 
-PDLP uses the normalized duality gap for restarting, while the earlier
-cuPDLP uses the KKT error<sup>[\[2\]](#ref-cupdlpx)</sup>.
+For comparison, PDLP uses the normalized duality gap for restarting, while
+the earlier cuPDLP uses the KKT error<sup>[\[2\]](#ref-cupdlpx)</sup>.
 
 Let $(x^{n,0},y^{n,0})$ be the anchor of epoch $n$,
 $(x^{n,k},y^{n,k})$ its current iterate, and $N$ the total iteration count. A
@@ -37,8 +37,8 @@ restart occurs when any of the following conditions is satisfied.
 ## Sufficient reduction
 
 $$
-r(x^{n,k},y^{n,k})\le
-\beta_{\mathrm{sufficient}}r(x^{n,0},y^{n,0}).
+\mathcal E(x^{n,k},y^{n,k})\le
+\beta_{\mathrm{sufficient}}\mathcal E(x^{n,0},y^{n,0}).
 $$
 
 This condition requires the fixed-point error to fall to a fraction
@@ -48,9 +48,9 @@ $\beta_{\mathrm{sufficient}}$ of its value at the anchor. The default is `0.2`.
 
 $$
 \begin{aligned}
-r(x^{n,k},y^{n,k})&\le
-\beta_{\mathrm{necessary}}r(x^{n,0},y^{n,0}),\\
-r(x^{n,k},y^{n,k})&>r(x^{n,k'},y^{n,k'}).
+\mathcal E(x^{n,k},y^{n,k})&\le
+\beta_{\mathrm{necessary}}\mathcal E(x^{n,0},y^{n,0}),\\
+\mathcal E(x^{n,k},y^{n,k})&>\mathcal E(x^{n,k'},y^{n,k'}).
 \end{aligned}
 $$
 
@@ -81,7 +81,7 @@ The restart criteria are evaluated at every termination check.
 
 ## Parameters
 
-See [Parameters](../reference/parameters.md#adaptive-restart) for restart settings.
+See [Parameters](../reference/parameters.md#restart-and-primal-weight) for restart settings.
 
 ## References
 

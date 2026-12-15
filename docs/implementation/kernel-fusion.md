@@ -6,7 +6,7 @@ description: How cuPDLPx fuses memory-bound PDHG vector operations into primal a
 
 cuPDLPx fuses the affine updates, projections, reflection, and Halpern
 updates into two vector kernels. These operations have low arithmetic
-intensity; fusion reduces global memory traffic and kernel launches.
+intensity. Fusion reduces global memory traffic and kernel launches.
 See the [Roofline model](https://modal.com/gpu-glossary/perf/roofline-model)
 for the relationship between arithmetic intensity and memory bandwidth.
 
@@ -63,17 +63,18 @@ primal reflection and the PDHG extrapolation in the dual update.
 
 ## Kernel execution
 
-Each iteration uses two SpMV calls and two fused vector kernels:
+Each iteration alternates between sparse matrix–vector products (SpMV)
+and fused vector kernels.
 
-1. **SpMV:** compute $A^\top y^k$ for the primal update.
-2. **Fused primal kernel:** perform the primal PDHG, reflection, and Halpern updates.
-3. **SpMV:** compute $A\bar x^{k+1}$ for the dual update.
-4. **Fused dual kernel:** perform the dual PDHG, reflection, and Halpern updates.
+1. **SpMV** computes $A^\top y^k$ for the primal update.
+2. The **fused primal kernel** computes the next primal iterate $x^{k+1}$
+   and the reflected point $\bar x^{k+1}$.
+3. **SpMV** computes $A\bar x^{k+1}$ for the dual update.
+4. The **fused dual kernel** computes the next dual iterate $y^{k+1}$.
 
-Each GPU thread computes all three updates for one coordinate.
-The primal kernel writes $x^{k+1}$ and
+In each fused kernel, one GPU thread performs the PDHG, reflection, and
+Halpern updates for one coordinate. The primal kernel writes $x^{k+1}$ and
 $\bar x^{k+1}$ to global memory, and the dual kernel writes $y^{k+1}$.
-The second SpMV uses the stored vector $\bar x^{k+1}$.
 
 !!! note "Major iterations"
 

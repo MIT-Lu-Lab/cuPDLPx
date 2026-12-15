@@ -39,6 +39,8 @@ $$
 
 ### Dual problem
 
+The dual of this LP is
+
 $$
 \begin{aligned}
 \operatorname*{maximize}_{y\in\mathcal Y,\,r\in\mathcal R}\quad

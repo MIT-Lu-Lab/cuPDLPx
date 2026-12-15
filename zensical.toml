@@ -29,6 +29,7 @@ nav = [
     { "C interface" = "guides/c-api.md" },
     { "Log interpretation" = "getting-started/log-interpretation.md" },
     { "Results and status" = "getting-started/results.md" },
+    { "Troubleshooting and tuning" = "getting-started/troubleshooting.md" },
   ] },
   { "Algorithm" = [
     { "Overview" = "algorithm/index.md" },
@@ -129,6 +130,8 @@ md_in_html = {}
 toc.permalink = true
 pymdownx.arithmatex.generic = true
 pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
 pymdownx.highlight.anchor_linenums = true
 pymdownx.highlight.line_spans = "__span"
 pymdownx.highlight.pygments_lang_class = true

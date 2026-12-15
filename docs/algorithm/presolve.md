@@ -38,7 +38,9 @@ original LP. cuPDLPx returns these recovered vectors.
 
 !!! warning "Presolve and warm starts"
 
-    User-provided warm starts require presolve to be disabled.
+    User-provided warm starts require presolve to be disabled. If presolve is
+    left enabled, cuPDLPx prints a warning and ignores the supplied starting
+    vectors.
 
 ## References
 

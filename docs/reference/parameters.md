@@ -24,8 +24,8 @@ name, default, type, and allowed values for the selected interface.
     )
     ```
 
-    Python also accepts the leaf C field names, such as `time_sec_limit` and
-    `eps_optimal_relative`.
+    Python also accepts the C field names without the enclosing struct, such
+    as `time_sec_limit` and `eps_optimal_relative`.
 
     Read and reset values with:
 
@@ -45,7 +45,7 @@ name, default, type, and allowed values for the selected interface.
 === "Julia"
 
     CuPDLPx.jl exposes supported solver settings as JuMP attributes using the
-    C leaf field names:
+    C field names without the enclosing struct:
 
     ```julia
     using JuMP, CuPDLPx
@@ -74,8 +74,11 @@ name, default, type, and allowed values for the selected interface.
     params.verbose = false;
     ```
 
-    Use values in the documented ranges; assigning C fields does not perform
-    the Python interface's runtime parameter validation.
+    Fields live directly on `pdhg_parameters_t` unless noted under
+    `termination_criteria` or `restart_params` in the tables below. Assigning C
+    fields does not validate values immediately; call
+    `cupdlpx_validate_parameters` before `solve_lp_problem` to catch invalid
+    settings without terminating the process.
 
 === "Command line"
 
@@ -100,31 +103,39 @@ name, default, type, and allowed values for the selected interface.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `TimeLimit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `TimeLimit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `IterationLimit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `OutputFlag`, `LogToConsole` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `TermCheckFreq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `Debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `Debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics (implies `OutputFlag=True`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
 
 === "C and Julia"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `time_sec_limit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `time_sec_limit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `iteration_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `verbose` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `termination_evaluation_frequency` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics (implies `verbose=true`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
+
+    In C, `time_sec_limit` and `iteration_limit` are fields of
+    `params.termination_criteria`; the remaining fields live directly on
+    `pdhg_parameters_t`.
 
 === "Command line"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `--time_limit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `--time_limit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `--iter_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
-    | `--verbose`, `--quiet` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
+    | `-v`, `--verbose`<br>`-q`, `--quiet` | `--verbose` | flag | Print progress and the solve summary; pass `-q` or `--quiet` to disable. |
     | `--eval_freq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
-    | `--debug` | `false` | boolean<br>`false`, `true` | Print developer diagnostics: restart reasons, active-set step size boost events, and a primal-weight log column. |
+    | `--debug` | Not passed | flag | Print developer diagnostics (implies `--verbose`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
+
+The solve timer starts after presolve and preconditioning. On Linux, it
+measures process CPU time. cuPDLPx checks both limits at the configured
+[termination interval](../algorithm/termination.md#check-frequency).
 
 ## Accuracy and termination
 
@@ -144,6 +155,10 @@ name, default, type, and allowed values for the selected interface.
     | `eps_feasible_relative` | `1e-4` | float<br>$(0,\infty)$ | Relative primal and dual feasibility tolerance. |
     | `optimality_norm` | `NORM_TYPE_L2` | `norm_type_t`<br>`NORM_TYPE_L2`, `NORM_TYPE_L_INF` | Norm used by the termination criteria. |
 
+    In C, `eps_optimal_relative` and `eps_feasible_relative` are fields of
+    `params.termination_criteria`; `optimality_norm` lives directly on
+    `pdhg_parameters_t`.
+
 === "Command line"
 
     | Parameter | Default | Type and range | Description |
@@ -162,27 +177,33 @@ Residuals are evaluated in the unscaled model; when
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `InfeasibilityDetection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
 
 === "C and Julia"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `infeasibility_detection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
+
+    In C, `eps_infeasible_relative` and `infeasible_ray_objective_margin` are
+    fields of `params.termination_criteria`; `infeasibility_detection` lives
+    directly on `pdhg_parameters_t`.
 
 === "Command line"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `--no_infeasibility_detection` | Not passed | flag | Disable infeasibility detection (enabled by default). |
-    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
 
-The ray certificate is evaluated on the rescaled problem, after row and column
-equilibration, so the scaling of the input does not decide the verdict.
+cuPDLPx checks ray certificates on the preconditioned problem. Row and
+column equilibration can reduce sensitivity to input scaling. See
+[Infeasibility detection](../algorithm/termination.md#infeasibility-detection)
+for the candidate directions and certificate formulas.
 
 ## Scaling and preprocessing
 
@@ -193,7 +214,7 @@ equilibration, so the scaling of the input does not decide the verdict.
     | `GeoMeanIters` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `RuizIters` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `UsePCAlpha` | `true` | boolean<br>`false`, `true` | Enable Pock–Chambolle scaling. |
-    | `PCAlpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `PCAlpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `BoundObjRescaling` | `true` | boolean<br>`false`, `true` | Enable objective and bound scaling. |
     | `Presolve` | `true` | boolean<br>`false`, `true` | Enable presolve. |
     | `MatrixZeroTol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -206,7 +227,7 @@ equilibration, so the scaling of the input does not decide the verdict.
     | `geometric_mean_iterations` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `l_inf_ruiz_iterations` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `has_pock_chambolle_alpha` | `true` | boolean<br>`false`, `true` | Enable Pock–Chambolle scaling. |
-    | `pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `bound_objective_rescaling` | `true` | boolean<br>`false`, `true` | Enable objective and bound scaling. |
     | `presolve` | `true` | boolean<br>`false`, `true` | Enable presolve. |
     | `matrix_zero_tol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -219,7 +240,7 @@ equilibration, so the scaling of the input does not decide the verdict.
     | `--geo_mean_iter` | `12` | integer<br>$[0,2^{31}-1]$ | Number of [geometric mean scaling](../algorithm/preconditioning.md#geometric-mean-scaling) passes; `0` disables this stage. |
     | `--l_inf_ruiz_iter` | `10` | integer<br>$[0,2^{31}-1]$ | Number of $\ell_\infty$ [Ruiz equilibration scaling](../algorithm/preconditioning.md#ruiz-equilibration-scaling) passes. |
     | `--no_pock_chambolle` | Not passed | flag | Disable Pock–Chambolle scaling (enabled by default). |
-    | `--pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling. |
+    | `--pock_chambolle_alpha` | `1.0` | float<br>$\mathbb R$ | Exponent used by Pock–Chambolle scaling (typically in $[0,2]$). |
     | `--no_bound_obj_rescaling` | Not passed | flag | Disable objective and bound scaling (enabled by default). |
     | `--no_presolve` | Not passed | flag | Disable presolve (enabled by default). |
     | `--matrix_zero_tol` | `1e-9` | float<br>$[0,\infty)$ | Remove entries of $A$ at or below this absolute magnitude. |
@@ -233,7 +254,7 @@ equilibration, so the scaling of the input does not decide the verdict.
     | --- | --- | --- | --- |
     | `SVMaxIter` | `5000` | integer<br>$[1,2^{31}-1]$ | Maximum iterations for estimating $\lVert A\rVert_2$. |
     | `SVTol` | `1e-4` | float<br>$(0,\infty)$ | Stopping tolerance for the norm estimate. |
-    | `ReflectionCoeff` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update; `1.0` uses the fully reflected point $2\widehat x-x$. |
+    | `ReflectionCoeff` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update (typically in $(0,1]$; `0.5` recovers unreflected Halpern PDHG and `1.0` uses the fully reflected point $2\widehat x-x$). |
 
 === "C and Julia"
 
@@ -241,7 +262,7 @@ equilibration, so the scaling of the input does not decide the verdict.
     | --- | --- | --- | --- |
     | `sv_max_iter` | `5000` | integer<br>$[1,2^{31}-1]$ | Maximum iterations for estimating $\lVert A\rVert_2$. |
     | `sv_tol` | `1e-4` | float<br>$(0,\infty)$ | Stopping tolerance for the norm estimate. |
-    | `reflection_coefficient` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update; `1.0` uses the fully reflected point $2\widehat x-x$. |
+    | `reflection_coefficient` | `1.0` | float<br>$\mathbb R$ | Weight $\gamma$ on the reflected point in the Halpern update (typically in $(0,1]$; `0.5` recovers unreflected Halpern PDHG and `1.0` uses the fully reflected point $2\widehat x-x$). |
 
 === "Command line"
 
@@ -302,16 +323,16 @@ equilibration, so the scaling of the input does not decide the verdict.
     | `--asb_divergence_ceiling_ratio` | `0.7` | float<br>$(0,1]$ | Limit on subsequent step-size increases, as a fraction of the rejected step size; the step never falls below its initial value. |
     | `--asb_max_reverts` | `2` | integer<br>$[0,2^{31}-1]$ | Number of rollbacks before ASB is disabled. |
 
-## Adaptive restart
+## Restart and primal weight
 
 === "Python"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `RestartArtificialThresh` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count. |
-    | `RestartSufficientReduction` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction. |
-    | `RestartNecessaryReduction` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart. |
-    | `RestartKp` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller. |
+    | `RestartArtificialThresh` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count (typically in $(0,1]$). |
+    | `RestartSufficientReduction` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction (typically in $(0,1)$ and below `RestartNecessaryReduction`). |
+    | `RestartNecessaryReduction` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart (typically in $(0,1)$ and above `RestartSufficientReduction`). |
+    | `RestartKp` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller (typically nonnegative). |
 
     The Python interface does not expose the integral gain, derivative gain,
     or integral decay. Their defaults are listed in the C and Julia tab.
@@ -320,13 +341,15 @@ equilibration, so the scaling of the input does not decide the verdict.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `artificial_restart_threshold` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count. |
-    | `sufficient_reduction_for_restart` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction. |
-    | `necessary_reduction_for_restart` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart. |
-    | `k_p` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller. |
-    | `k_i` | `0.01` | float<br>$\mathbb R$ | Integral gain in the primal-weight controller. |
-    | `k_d` | `0.0` | float<br>$\mathbb R$ | Derivative gain in the primal-weight controller. |
-    | `i_smooth` | `0.3` | float<br>$\mathbb R$ | Decay factor for the accumulated integral error. |
+    | `artificial_restart_threshold` | `0.36` | float<br>$\mathbb R$ | Maximum epoch length relative to the total iteration count (typically in $(0,1]$). |
+    | `sufficient_reduction_for_restart` | `0.2` | float<br>$\mathbb R$ | Fixed-point-error ratio for a restart triggered by sufficient reduction (typically in $(0,1)$ and below `necessary_reduction_for_restart`). |
+    | `necessary_reduction_for_restart` | `0.5` | float<br>$\mathbb R$ | Required reduction before a local-increase restart (typically in $(0,1)$ and above `sufficient_reduction_for_restart`). |
+    | `k_p` | `0.99` | float<br>$\mathbb R$ | Proportional gain in the primal-weight controller (typically nonnegative). |
+    | `k_i` | `0.01` | float<br>$\mathbb R$ | Integral gain in the primal-weight controller (typically nonnegative). |
+    | `k_d` | `0.0` | float<br>$\mathbb R$ | Derivative gain in the primal-weight controller (typically nonnegative). |
+    | `i_smooth` | `0.3` | float<br>$\mathbb R$ | Decay factor for the accumulated integral error (typically in $[0,1]$). |
+
+    In C, all of these fields live in `params.restart_params`.
 
 === "Command line"
 
@@ -351,11 +374,15 @@ See [Adaptive restart](../algorithm/restart.md) for the restart conditions and
     | `feasibility_polishing` | `false` | boolean<br>`false`, `true` | Run the feasibility-polishing phases after the main solve. |
     | `eps_feas_polish_relative` | `1e-6` | float<br>$(0,\infty)$ | Target relative feasibility residual. |
 
+    In C, `eps_feas_polish_relative` is a field of
+    `params.termination_criteria`; `feasibility_polishing` lives directly on
+    `pdhg_parameters_t`.
+
 === "Command line"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `-f`, `--feasibility_polishing` | `false` | boolean<br>`false`, `true` | Run the feasibility-polishing phases after the main solve. |
+    | `-f`, `--feasibility_polishing` | Not passed | flag | Run the feasibility-polishing phases after the main solve (disabled by default). |
     | `--eps_feas_polish` | `1e-6` | float<br>$(0,\infty)$ | Target relative feasibility residual. |
 
 </div>
