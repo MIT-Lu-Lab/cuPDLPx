@@ -32,12 +32,14 @@ window, executed as follows:
    epoch, the baseline for the [restart criteria](../algorithm/restart.md)
    and the [active-set step size boost](../algorithm/step-size.md#divergence-protection).
 2. **Launch a graph** covering iterations 2 through
-   `termination_evaluation_frequency` within the window. Before its first
-   launch, the graph is captured and instantiated; subsequent windows reuse
-   it. The final iteration also saves the intermediate values needed for
-   the checks.
-3. Compute residual vectors and perform reductions on the GPU. The CPU uses
-   the resulting scalar measures to evaluate termination and restart criteria.
+   `termination_evaluation_frequency`, followed by the GPU reductions for
+   the fixed-point error, residuals, and ray candidates. Before its first
+   launch, the graph is captured and instantiated; subsequent windows
+   replay it.
+3. Copy the reduced scalars to the host, where the CPU evaluates the
+   termination and restart criteria. The active-set window update runs
+   outside the graph, as does the extra product needed when a ray candidate
+   passes its objective margin.
 
 ## Graph reuse across restarts
 

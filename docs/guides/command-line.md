@@ -6,7 +6,7 @@ description: Build and use the cuPDLPx command-line interface with CUDA or ROCm.
 
 The `cupdlpx` executable solves LPs in `.mps` or `.mps.gz` format and writes
 solution vectors and a solve summary to the output directory.
-Build it from source with the C libraries.
+It is built from source together with the C library.
 
 ## Build requirements
 

@@ -39,14 +39,15 @@ environment variables to target a specific device:
 The defaults (`1e-4` relative tolerances under the $\ell_2$ norm) balance speed
 and solution quality for large-scale LPs.
 
-- **Higher accuracy:** reduce `OptimalityTol` and `FeasibilityTol`
+- For **higher accuracy**, reduce `OptimalityTol` and `FeasibilityTol`
   (`eps_optimal_relative` / `eps_feasible_relative`, `--eps_opt` /
   `--eps_feas`) to `1e-6` or `1e-8`.
-- **Largest single violation:** set `OptimalityNorm` (`optimality_norm`,
-  `--opt_norm`) to `linf` (`NORM_TYPE_L_INF` in C) so the largest single
-  violation, rather than the $\ell_2$ norm of all violations, is held to the
-  tolerance.
-- **Tighter feasibility after the solve:** enable
+- To focus on the **largest single violation**, set `OptimalityNorm`
+  (`optimality_norm`, `--opt_norm`) to `linf` (`NORM_TYPE_L_INF` in C).
+  The [feasibility test](../algorithm/termination.md#optimality-conditions)
+  still normalizes the largest absolute violation before comparing it with
+  `FeasibilityTol`.
+- For **tighter feasibility after the solve**, enable
   [feasibility polishing](../algorithm/feasibility-polishing.md)
   (`FeasibilityPolishing=True`, `feasibility_polishing=true`, `-f`). Check the
   final objective gap afterward, because polishing can widen the gap while
@@ -93,7 +94,8 @@ Device memory consumption is larger than a single copy of $A$:
   `cusparseSpMV`.
 - When [infeasibility detection](../algorithm/termination.md#infeasibility-detection)
   is enabled (the default), cuPDLPx also stores $|A|$ and $|A^\top|$ value
-  arrays and SpMM buffers on the GPU.
+  arrays and the work buffers for the sparse products that test the ray
+  candidates.
 
 If a large instance runs out of GPU memory:
 

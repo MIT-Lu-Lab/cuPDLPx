@@ -47,16 +47,17 @@ e^n=\log\left(
 \right).
 $$
 
-Positive $e^n$ indicates a larger scaled primal displacement; negative
-$e^n$ indicates a larger scaled dual displacement. The update is
+Positive $e^n$ indicates a larger scaled primal displacement. Negative
+$e^n$ indicates a larger scaled dual displacement. The controller starts
+with zero accumulated error and zero previous error. At each restart,
+it updates the discounted integral $I^n$ and the primal weight together.
 
 $$
-\log\omega^{n+1}=\log\omega^n-
-\left[
-K_Pe^n
-+K_I\sum_{i=1}^{n}\rho^{n-i}e^i
-+K_D(e^n-e^{n-1})
-\right].
+\begin{aligned}
+I^n &= \rho I^{n-1} + e^n,\\
+\log\omega^{n+1} &= \log\omega^n -
+\left[K_P e^n + K_I I^n + K_D(e^n-e^{n-1})\right].
+\end{aligned}
 $$
 
 The proportional, integral, and derivative terms use the current imbalance,
@@ -73,17 +74,17 @@ by default. The weight and step sizes remain constant within each epoch.
 
 ## Safeguard
 
-cuPDLPx resets $\omega$ and skips the PID update if either of the following
-conditions holds<sup>[\[3\]](#ref-hpr-lp)</sup>:
+cuPDLPx skips the PID update and resets $\omega$ in either of these
+cases<sup>[\[3\]](#ref-hpr-lp)</sup>.
 
-- either displacement norm, $\lVert\widehat x^{n,k}-x^{n,0}\rVert_2$ or
+- Either displacement norm, $\lVert\widehat x^{n,k}-x^{n,0}\rVert_2$ or
   $\lVert\widehat y^{n,k}-y^{n,0}\rVert_2$, lies outside
-  $[10^{-16},10^{12}]$;
-- the ratio of the relative dual residual to the relative primal residual
-  lies outside $[10^{-8},10^{8}]$.
+  $(10^{-16},10^{12})$.
+- The ratio of the relative dual residual to the relative primal residual
+  lies outside $(10^{-8},10^{8})$.
 
-The reset restores $\omega_{\mathrm{best}}$ and clears the controller's
-integral and derivative state. This weight was produced at the restart
+The reset restores $\omega_{\mathrm{best}}$ and sets the stored integral
+and previous error to zero. This weight was produced at the restart
 where the relative primal and dual residuals, $\delta_p^{\,n}$ and
 $\delta_d^{\,n}$, were closest on a logarithmic scale:
 
@@ -99,7 +100,7 @@ improves this measure.
 
 ## Parameters
 
-See [Parameters](../reference/parameters.md#adaptive-restart) for the PID gains.
+See [Parameters](../reference/parameters.md#restart-and-primal-weight) for the PID gains.
 
 ## References
 

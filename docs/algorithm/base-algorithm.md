@@ -57,18 +57,6 @@ $$
 The anchor remains fixed within each epoch, while its weight $1/(k+2)$
 decreases with each iteration.
 
-## Restart
-
-Restart is an important technique for accelerating the convergence of
-Halpern PDHG. The anchor draws the iterates toward the epoch's starting
-point. When this point is far from a solution, anchoring can slow further
-progress.
-
-cuPDLPx therefore uses an [adaptive restart scheme](restart.md) based on the
-fixed-point error and the number of iterations since the last restart.
-At each restart, the anchor is replaced with the latest PDHG iterate and
-$k$ is reset to zero.
-
 ## Reflection
 
 Reflection (a special case of
@@ -111,6 +99,18 @@ The default $\gamma=1$ uses full reflection; $\gamma=\tfrac12$ recovers
 the unreflected Halpern PDHG update. The primal reflection
 $2\widehat x^{k+1}-x^k$ is also the extrapolated point used in the PDHG dual
 step.
+
+## Restart
+
+Restart is an important technique for accelerating the convergence of
+Halpern PDHG. The anchor draws the iterates toward the epoch's starting
+point. When this point is far from a solution, anchoring can slow further
+progress.
+
+cuPDLPx therefore uses an [adaptive restart scheme](restart.md) based on the
+fixed-point error and the number of iterations since the last restart.
+At each restart, the anchor is replaced with the latest PDHG iterate and
+$k$ is reset to zero.
 
 ## Theoretical insights
 

@@ -24,8 +24,8 @@ name, default, type, and allowed values for the selected interface.
     )
     ```
 
-    Python also accepts the leaf C field names, such as `time_sec_limit` and
-    `eps_optimal_relative`.
+    Python also accepts the C field names without the enclosing struct, such
+    as `time_sec_limit` and `eps_optimal_relative`.
 
     Read and reset values with:
 
@@ -45,7 +45,7 @@ name, default, type, and allowed values for the selected interface.
 === "Julia"
 
     CuPDLPx.jl exposes supported solver settings as JuMP attributes using the
-    C leaf field names:
+    C field names without the enclosing struct:
 
     ```julia
     using JuMP, CuPDLPx
@@ -103,7 +103,7 @@ name, default, type, and allowed values for the selected interface.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `TimeLimit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `TimeLimit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `IterationLimit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `OutputFlag`, `LogToConsole` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `TermCheckFreq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
@@ -113,7 +113,7 @@ name, default, type, and allowed values for the selected interface.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `time_sec_limit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `time_sec_limit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `iteration_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `verbose` | `true` | boolean<br>`false`, `true` | Print progress and the solve summary. |
     | `termination_evaluation_frequency` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
@@ -127,11 +127,15 @@ name, default, type, and allowed values for the selected interface.
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
-    | `--time_limit` | `3600.0` | float<br>$[0,\infty)$ | Wall-clock limit in seconds. |
+    | `--time_limit` | `3600.0` | float<br>$[0,\infty)$ | Solve time limit in seconds. |
     | `--iter_limit` | $2^{31}-1$ | integer<br>$[0,2^{31}-1]$ | Maximum number of iterations. |
     | `-v`, `--verbose`<br>`-q`, `--quiet` | `--verbose` | flag | Print progress and the solve summary; pass `-q` or `--quiet` to disable. |
     | `--eval_freq` | `200` | integer<br>$[3,2^{31}-1]$ | Iterations between termination and restart checks. |
     | `--debug` | Not passed | flag | Print developer diagnostics (implies `--verbose`): restart reasons, active-set step size boost events, and extra log columns for primal weight and active-set boost. |
+
+The solve timer starts after presolve and preconditioning. On Linux, it
+measures process CPU time. cuPDLPx checks both limits at the configured
+[termination interval](../algorithm/termination.md#check-frequency).
 
 ## Accuracy and termination
 
@@ -173,16 +177,16 @@ Residuals are evaluated in the unscaled model; when
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `InfeasibilityDetection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
 
 === "C and Julia"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `infeasibility_detection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
 
     In C, `eps_infeasible_relative` and `infeasible_ray_objective_margin` are
     fields of `params.termination_criteria`; `infeasibility_detection` lives
@@ -193,8 +197,8 @@ Residuals are evaluated in the unscaled model; when
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `--no_infeasibility_detection` | Not passed | flag | Disable infeasibility detection (enabled by default). |
-    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Largest relative constraint residual of an accepted ray certificate, relative to the activity $\lvert A\rvert\,\lvert x\rvert$ of the ray; `0` disables infeasibility detection. |
-    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Smallest relative objective margin of an accepted ray certificate: $-c^\top d \ge \delta\,\lvert c\rvert^\top\lvert d\rvert$ for a primal ray $d$ with margin $\delta$, and likewise for the dual objective term of a dual ray; `0` reduces it to a sign test. |
+    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
+    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
 
 cuPDLPx checks ray certificates on the preconditioned problem. Row and
 column equilibration can reduce sensitivity to input scaling. See
@@ -319,7 +323,7 @@ for the candidate directions and certificate formulas.
     | `--asb_divergence_ceiling_ratio` | `0.7` | float<br>$(0,1]$ | Limit on subsequent step-size increases, as a fraction of the rejected step size; the step never falls below its initial value. |
     | `--asb_max_reverts` | `2` | integer<br>$[0,2^{31}-1]$ | Number of rollbacks before ASB is disabled. |
 
-## Adaptive restart
+## Restart and primal weight
 
 === "Python"
 

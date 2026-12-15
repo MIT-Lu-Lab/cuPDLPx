@@ -9,9 +9,12 @@ interface for installation instructions and examples.
 
 ## Hardware requirements
 
-cuPDLPx requires a supported GPU and toolkit:
+cuPDLPx requires a supported GPU and a compatible driver.
+[Prebuilt Python wheels](../guides/python.md#installation) and
+[conda packages](../guides/python.md#conda-forge) install the CUDA runtime
+automatically. You only need a separate toolkit when building from source.
 
-| GPU | Toolkit |
+| GPU | Toolkit for source builds |
 | --- | --- |
 | NVIDIA GPU | CUDA 12.4+ |
 | AMD GPU | ROCm 7.2+ |

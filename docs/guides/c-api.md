@@ -79,7 +79,8 @@ the returned problem with `lp_problem_free`.
 Indices are zero-based `int` values and numeric data uses `double`.
 
 See the
-[cuSPARSE matrix formats documentation](https://docs.nvidia.com/cuda/cusparse/index.html#matrix-formats).
+[cuSPARSE matrix formats documentation](https://docs.nvidia.com/cuda/cusparse/index.html#matrix-formats)
+for the definition of each layout.
 
 ## Solve a small LP
 
@@ -167,9 +168,20 @@ gcc main.c \
 ./solve_lp
 ```
 
-`cupdlpx_gpu_init_async` creates the CUDA context in a background thread.
-`solve_lp_problem` calls it itself; calling it before building or reading the
-problem overlaps that work with the cold start.
+## GPU initialization
+
+Creating the GPU context is a one-time startup cost for each process.
+`cupdlpx_gpu_init_async` starts this work in a background thread and returns
+immediately. `solve_lp_problem` calls it automatically. To let the context
+initialize while the problem is being prepared, call it yourself before
+building or reading the problem:
+
+```c
+cupdlpx_gpu_init_async();
+lp_problem_t *problem = read_mps_file("instance.mps.gz");
+```
+
+Repeated calls have no effect.
 
 ## Warm starts
 
@@ -254,8 +266,8 @@ status](../getting-started/results.md) for interpretation.
 
 `create_lp_problem` and `read_mps_file` return `NULL` when problem
 construction or file parsing fails, and `solve_lp_problem` returns `NULL`
-when `prob` is `NULL`. Check each returned pointer before dereferencing it
-and release any objects already created on the error path.
+when its problem argument is `NULL`. Check each returned pointer before
+dereferencing it and release any objects already created on the error path.
 
 Invalid solver parameters and GPU runtime errors during the solve do not
 return `NULL`: they terminate the process with `exit(EXIT_FAILURE)`. Call

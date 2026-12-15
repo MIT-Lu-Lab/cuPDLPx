@@ -18,9 +18,9 @@ returned vectors. Field names differ across interfaces.
 | Primal infeasible | The solver detected primal infeasibility. | Review the constraints and bounds, along with any returned infeasibility information. |
 | Dual infeasible | The solver detected dual infeasibility, which can indicate an unbounded primal problem. | Review any returned infeasibility information and check for unbounded directions. |
 | Infeasible or unbounded | Presolve or the solver could not distinguish infeasibility from unboundedness. | Inspect the model and log for more detail. |
-| Time limit | The wall-clock limit was reached. | Check residuals and the gap; increase the time limit if needed. |
-| Iteration limit | The iteration limit was reached. | Check residuals and the gap; increase the iteration limit if needed. |
-| Feasibility polishing succeeded | A feasibility-polishing phase reached the polishing tolerance. | Check the final residuals and gap; polishing alone does not establish optimality. |
+| Time limit | The solver reached its [time limit](../reference/parameters.md#limits-and-logging). | Check residuals and the gap. Increase the time limit if needed. |
+| Iteration limit | The solver reached its iteration limit. | Check residuals and the gap. Increase the iteration limit if needed. |
+| Feasibility polishing succeeded | Status of an individual polishing phase, shown in the polishing log. The solve's termination status never takes this value. | Check the final residuals and gap; polishing alone does not establish optimality. |
 | Unspecified | No more specific termination reason is available. | Inspect the log and input data. |
 
 </div>
@@ -49,7 +49,7 @@ The result contains:
 | Objective gap | Absolute and relative primal–dual gaps. |
 | Primal residual | Absolute and relative violation of the primal constraints. |
 | Dual residual | Absolute and relative violation of $c-A^\top y-r=0$. |
-| Infeasibility information | Unscaled, $\ell_\infty$-normalized violation and objective of the best primal and dual ray candidates; see [Infeasibility detection](../algorithm/termination.md#infeasibility-detection). |
+| Infeasibility information | Maximum violation and objective of each selected [ray candidate](#infeasibility-certificates). |
 | Work statistics | Iteration counts and phase timings. |
 
 With presolve enabled, the reported residuals and objective gap refer to
@@ -60,6 +60,21 @@ See [Python results](../guides/python.md#solve-and-inspect-results), the [Julia
 interface](../guides/julia.md), [C result fields](../guides/c-api.md#result-fields),
 and [command-line output files](../guides/command-line.md#output-files)
 for field names and access methods.
+
+## Infeasibility certificates
+
+When the main solver detects infeasibility, use the status to choose which
+ray statistics to inspect. Presolve can also detect infeasibility without
+computing a ray.
+
+| Status | Certificate | Python fields | C fields |
+| --- | --- | --- | --- |
+| `PRIMAL_INFEASIBLE` | Dual ray | `MaxDualRayInfeas`, `DualRayObj` | `max_dual_ray_infeasibility`, `dual_ray_objective` |
+| `DUAL_INFEASIBLE` | Primal ray | `MaxPrimalRayInfeas`, `PrimalRayLinObj` | `max_primal_ray_infeasibility`, `primal_ray_linear_objective` |
+
+These statistics are computed for the unscaled ray, normalized to unit
+$\ell_\infty$ norm. See [ray certificates](../algorithm/termination.md#ray-certificates)
+for the detection criteria.
 
 ## Status constants
 

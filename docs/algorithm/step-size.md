@@ -40,17 +40,17 @@ while preserving $\tau\sigma=\eta^2$ for a fixed $\eta$.
 The initial step size $\eta^0=0.998/\lVert A\rVert_2$ uses the full constraint
 matrix. Near a solution, inactive constraints and variables that remain at
 their bounds can permit a larger step size. The active-set step size boost
-(ASB) retains potentially binding constraints in $B$ and variables not
-identified as persistently clamped at a bound in $F$. The tests below
-define these sets. The resulting submatrix $A_{B,F}$ satisfies
+(ASB) excludes these rows and columns from the norm estimate. Let $B$ and
+$F$ denote the remaining constraints and variables, respectively. The
+resulting submatrix $A_{B,F}$ satisfies
 
 $$
 \lVert A_{B,F}\rVert_2\le\lVert A\rVert_2.
 $$
 
-ASB estimates $\lVert A_{B,F}\rVert_2$ and uses it to propose a larger step
-size at an adaptive restart. A divergence check can trigger rollback and
-start a new epoch. ASB is enabled by default.
+At an adaptive restart, ASB estimates $\lVert A_{B,F}\rVert_2$ to propose
+a larger step size. The PDHG updates still use the full matrix. A divergence
+check can trigger rollback and start a new epoch. ASB is enabled by default.
 
 ### Active set
 
@@ -103,9 +103,9 @@ with a margin at each finite endpoint:
 
 $$
 \begin{aligned}
-\tilde s_j+u_{c,j}&>\varepsilon_c\max\{1,|\tilde s_j|,|u_{c,j}|\}
+\tilde s_j+u_{c,j}&>\varepsilon_c\max\{1,|u_{c,j}|\}
 &&\text{if } u_{c,j}<\infty,\\
--\ell_{c,j}-\tilde s_j&>\varepsilon_c\max\{1,|\tilde s_j|,|\ell_{c,j}|\}
+-\ell_{c,j}-\tilde s_j&>\varepsilon_c\max\{1,|\ell_{c,j}|\}
 &&\text{if } \ell_{c,j}>-\infty.
 \end{aligned}
 $$
@@ -113,38 +113,39 @@ $$
 Both tolerances default to `1e-8`. The submatrix $A_{B,F}$ contains the rows in
 $B$ and the columns in $F$.
 
-### Activation
-
 #### Trailing window
 
 The exclusion tests run at every termination check. An index is removed
 from $B$ or $F$ only if it meets the exclusion test at every check over the
 last `10000` iterations by default. It is restored as soon as it fails the test.
 
-#### Activation tolerance
+### Activation
 
-ASB activates when the relative primal residual, relative dual residual,
-and relative primal–dual gap are all below the activation tolerance
-($10^{-4}$ by default), and at least one index has been excluded.
-See [Termination criteria](termination.md#optimality-conditions)
-for the residual definitions.
+ASB can activate once at least one index has been excluded and the relative
+primal residual, dual residual, and primal–dual gap are all below the
+activation tolerance ($10^{-4}$ by default).
+
+By default, the [optimality tolerances](termination.md#optimality-conditions)
+match the activation tolerance. cuPDLPx checks for optimality first, so it
+stops before ASB can raise the step size. With tighter solve tolerances,
+ASB can increase the step size at a subsequent restart.
 
 ### Step-size increase
 
-After activation, ASB uses adaptive restarts to estimate
+After activation, ASB runs power iteration at adaptive restarts to estimate
 
 $$
-\hat\sigma\approx\lVert A_{B,F}\rVert_2
+\hat\sigma\approx\lVert A_{B,F}\rVert_2.
 $$
 
-by power iteration, setting entries outside $B$ and $F$ to zero after each
-product and warm-starting from the previous eigenvector.
+The power iteration sets entries outside $B$ and $F$ to zero after each
+product and warm-starts from the previous eigenvector. Here $\hat\sigma$ is
+a singular-value estimate, not the dual step size $\sigma$.
 
-ASB re-estimates the norm when the accumulated additions and removals
-reach `1%` of the current $|B|+|F|$ by default. It skips the estimate if the
-step-size limit rules out an increase, and stops power iteration early if
-the running estimate does so. These decisions are retained until the same
-change threshold is reached.
+ASB computes the first estimate at the first adaptive restart after
+activation. It computes a new one once the indices added to or removed from
+$B$ and $F$ since the last estimate reach `1%` of the current $|B|+|F|$
+by default.
 
 For a positive norm estimate, the proposed step size and acceptance condition are
 
@@ -164,15 +165,20 @@ $\eta_{\mathrm{ceil}}$ is initially $\infty$.
 When an increase is accepted, ASB saves the restart iterate, primal weight,
 and controller state for rollback.
 
+Two shortcuts avoid unnecessary work. ASB skips power iteration when
+$\eta_{\mathrm{ceil}}$ already rules out an accepted increase, and stops it
+early once the running estimate does. In both cases, ASB does not try again
+until the active set has changed by the same threshold.
+
 ### Divergence protection
 
 While $\eta>\eta^0$, ASB monitors the
-[fixed-point error](restart.md#fixed-point-error) $r$, with the metric $P$
+[fixed-point error](restart.md#fixed-point-error) $\mathcal E$, with the metric $P$
 evaluated at the initial step size. The divergence check triggers when the
 error or residuals are nonfinite, or when
 
 $$
-r(z^k)>(1+\delta)\,r(z^0).
+\mathcal E(z^k)>(1+\delta)\,\mathcal E(z^0).
 $$
 
 Here $z^0$ is the first iterate of the current epoch, and $\delta$ defaults

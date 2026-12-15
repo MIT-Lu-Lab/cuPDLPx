@@ -131,7 +131,7 @@ infeasibility. The dual component is projected onto $\mathcal Y$ (the
 
 ### Ray certificates
 
-Certificate errors are evaluated on the **rescaled** LP
+The certificates are checked on the **rescaled** LP
 $(\widetilde A,\widetilde c,\widetilde\ell_c,\widetilde u_c,\widetilde\ell_v,\widetilde u_v)$
 after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
 [`eps_infeasible_relative`](../reference/parameters.md#infeasibility-detection)
@@ -159,10 +159,10 @@ after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
     $$
 
 - **Primal infeasibility (dual ray $\widetilde y$, with $\widetilde r=-\widetilde A^\top\widetilde y$).**
-    Define the reduced-cost sign violation against $\mathcal R$:
+    Define the dual-slack sign violation against $\mathcal R$:
 
     $$
-    v_j(\widetilde r)
+    w_j(\widetilde r)
     =\mathbf 1_{\{\widetilde\ell_{v,j}=-\infty\}}\max(\widetilde r_j,0)
     +\mathbf 1_{\{\widetilde u_{v,j}=\infty\}}\max(-\widetilde r_j,0),
     $$
@@ -192,12 +192,13 @@ after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
     \qquad
     \Omega(\widetilde y) \ge \delta\,\Omega_{\mathrm{abs}}(\widetilde y),
     \qquad
-    \frac{\max_j v_j(-\widetilde A^\top\widetilde y)}{\max_j (|\widetilde A^\top|\,|\widetilde y|)_j}
+    \frac{\max_j w_j(-\widetilde A^\top\widetilde y)}{\max_j (|\widetilde A^\top|\,|\widetilde y|)_j}
     \le \varepsilon_{\mathrm{infeas}}.
     $$
 
-In both ratios, a zero denominator yields certificate error $0$ when the
-numerator is $0$ and $+\infty$ otherwise. For a fixed candidate, multiplying
+The ratio in the last condition of each test is the **certificate error**.
+A zero denominator yields certificate error $0$ when the numerator is $0$
+and $+\infty$ otherwise. For a fixed candidate, multiplying
 the objective by a positive constant leaves the certificate test unchanged.
 Row and column equilibration reduces the risk that a large row or column
 masks a violation elsewhere. This can still happen because the maximum
@@ -217,8 +218,9 @@ tested before dual infeasibility. Disabling
 or setting `eps_infeasible_relative` to `0` skips candidate evaluation and
 avoids storing $|\widetilde A|$ and $|\widetilde A^\top|$ on the GPU.
 
-The solver reports the selected candidate's unscaled, $\ell_\infty$-normalized
-maximum violation and objective (`MaxPrimalRayInfeas`, `PrimalRayLinObj`,
+For the selected candidate, the solver undoes the scaling, divides the ray
+by its $\ell_\infty$ norm, and reports the resulting maximum violation and
+objective (`MaxPrimalRayInfeas`, `PrimalRayLinObj`,
 `MaxDualRayInfeas`, and `DualRayObj` in Python; `max_primal_ray_infeasibility`,
 `primal_ray_linear_objective`, `max_dual_ray_infeasibility`, and
 `dual_ray_objective` in C). For maximization problems, the reported ray

@@ -30,7 +30,7 @@ Supports NVIDIA GPUs via CUDA and AMD GPUs via ROCm.
 pip install cupdlpx
 ```
 
-[CUDA 12.4+](guides/python.md#cuda-12) ·
+[CUDA 12](guides/python.md#cuda-12) ·
 [AMD ROCm](guides/python.md#build-from-source) ·
 [conda-forge](guides/python.md#conda-forge) ·
 [Julia](guides/julia.md) · [C library](guides/c-api.md) ·
@@ -61,8 +61,8 @@ primal weights, and active-set step size boosting.
 
 ### Built for modern GPUs
 
-Non-transposed CSR SpMV (`cusparseSpMVOp`, `cusparseSpMV`, `hipsparseSpMV`),
-fused primal–dual kernels, and CUDA/HIP Graphs.
+cuPDLPx keeps sparse matrices and iterates on the GPU. Fused kernels reduce
+memory traffic, and CUDA or HIP Graphs reduce launch overhead.
 
 [Implementation](implementation/index.md)
 

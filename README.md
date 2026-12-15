@@ -35,7 +35,7 @@ The default PyPI wheel targets CUDA 13 on Linux (x86_64 or aarch64) with Python 
 pip install cupdlpx
 ```
 
-For CUDA 12.4+, use `pip install "cupdlpx[cu12]"`. For AMD GPUs, follow the [ROCm build instructions](https://mit-lu-lab.github.io/cuPDLPx/guides/python.html#build-from-source).
+For the [CUDA 12 backend](https://mit-lu-lab.github.io/cuPDLPx/guides/python.html#cuda-12) (12.4 or newer), use `pip install "cupdlpx[cu12]"`. For AMD GPUs, follow the [ROCm build instructions](https://mit-lu-lab.github.io/cuPDLPx/guides/python.html#build-from-source).
 
 On Linux and Windows (x86_64), you can also install from conda-forge.
 

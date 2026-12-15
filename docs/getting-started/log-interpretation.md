@@ -184,21 +184,24 @@ For this example, the iteration log is:
 
 </div>
 
+At iteration 2800, the relative primal residual and gap are below `1e-4`,
+but the relative dual residual is still `1.4e-4`. At the next check
+(iteration 3000), it drops to `2.4e-5`. All three measures now meet their
+tolerances, so the solver stops with `OPTIMAL`.
+
 | Column | Meaning |
 | --- | --- |
 | `iter` | Total PDHG iterations completed. |
-| `time` | Elapsed main-solve time in seconds. |
+| `time` | Main-solve time in seconds. |
 | `pr obj` | Primal objective value. |
 | `du obj` | Dual objective value. |
 | `pr res` | Primal feasibility residual. |
 | `du res` | Dual feasibility residual. |
 | `gap` | Primal–dual objective gap. |
 
-The log reports absolute and relative primal residuals, dual residuals, and
-gaps. The optimality test requires the relative residuals to be below
-`FeasibilityTol` and the relative gap to be below `OptimalityTol`.
-See [Termination criteria](../algorithm/termination.md#optimality-conditions)
-for the formulas.
+The [optimality test](../algorithm/termination.md#optimality-conditions)
+requires both relative residuals to be below `FeasibilityTol` and the
+relative gap to be below `OptimalityTol`.
 
 `TermCheckFreq` (`termination_evaluation_frequency` in C and Julia,
 `--eval_freq` on the command line) sets the termination-check interval, `200`
@@ -207,11 +210,11 @@ as the iteration count grows. Restarts are checked at the same interval; a
 leading `*` marks rows where at least one restart occurred since the previous
 logged row. Residuals and objective values need not decrease monotonically.
 
-Enabling debug diagnostics (`Debug` in Python, `debug` in Julia and C, or
-`--debug` on the command line) forces verbose output, logs restart reasons
-and active-set boost events inline, and appends a `primal weight` column
-(plus `step`, `free var`, and `active con` columns when active-set boost is
-enabled).
+Debug diagnostics (`Debug` in Python, `debug` in Julia and C, or `--debug`
+on the command line) force verbose output and log restart reasons and
+active-set boost events inline. They also append a `primal weight` column,
+plus `step`, `free var`, and `active con` columns when active-set boost is
+enabled.
 
 ## Feasibility polishing
 
@@ -269,6 +272,11 @@ The fields have the following meanings:
 | `Objective gap` | Final relative primal–dual gap on the presolved LP when presolve is enabled. |
 | `Primal infeas`, `Dual infeas` | Final relative residuals on the presolved LP when presolve is enabled. |
 | `Active set boost` | Step-size increases, rollbacks, and power iterations used by the [active-set step size boost](../algorithm/step-size.md#active-set-step-size-boost), shown when enabled. |
+
+The `0 raises` count is expected here. With the default tolerances, the
+solver meets the stopping criteria before the
+[active-set boost](../algorithm/step-size.md#activation) can increase the
+step size.
 
 `Primal infeas` and `Dual infeas` are residual magnitudes. Use `Status` to
 determine whether the solver detected infeasibility. See
