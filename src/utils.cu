@@ -366,12 +366,28 @@ bool should_do_adaptive_restart(pdhg_solver_state_t *solver_state,
     return reason != NULL;
 }
 
+static std::mutex gpu_init_mutex;
+// Never deleted: destroying an unjoined std::thread at exit would abort.
+static std::thread *gpu_init_thread = nullptr;
+
 // The solver thread must initialize the runtime before creating cuSPARSE
 // handles, which can otherwise race this background initialization.
 void cupdlpx_gpu_init_async(void)
 {
-    static std::once_flag once;
-    std::call_once(once, [] { std::thread([] { cudaFree(0); }).detach(); });
+    std::lock_guard<std::mutex> lock(gpu_init_mutex);
+    if (!gpu_init_thread)
+    {
+        gpu_init_thread = new std::thread([] { cudaFree(0); });
+    }
+}
+
+void cupdlpx_gpu_init_wait(void)
+{
+    std::lock_guard<std::mutex> lock(gpu_init_mutex);
+    if (gpu_init_thread && gpu_init_thread->joinable())
+    {
+        gpu_init_thread->join();
+    }
 }
 
 void set_default_parameters(pdhg_parameters_t *params)

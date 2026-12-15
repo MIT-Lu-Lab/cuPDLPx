@@ -288,6 +288,8 @@ cupdlpx_result_t *solve_lp_problem(lp_problem_t *prob, const pdhg_parameters_t *
 
     // call optimizer
     cupdlpx_result_t *res = optimize(&local_params, prob);
+    // a problem solved in presolve returns without waiting for the GPU
+    cupdlpx_gpu_init_wait();
     if (!res)
     {
         fprintf(stderr, "[interface] optimize returned NULL.\n");

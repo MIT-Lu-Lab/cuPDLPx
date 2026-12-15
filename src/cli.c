@@ -475,6 +475,7 @@ int main(int argc, char *argv[])
     {
         fprintf(stderr, "Failed to read or parse the file.\n");
         free(instance_name);
+        cupdlpx_gpu_init_wait();
         return 1;
     }
 
