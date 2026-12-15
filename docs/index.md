@@ -10,86 +10,103 @@ hide:
 
 <section class="cupdlpx-home__hero" markdown>
 
-<div class="cupdlpx-home__hero-inner" markdown>
+# cuPDLPx
 
-# cuPDLPx: Solve linear programs at GPU scale.
+An open&#8209;source first&#8209;order solver for large&#8209;scale linear programs on NVIDIA and AMD GPUs.
 
-<span class="cupdlpx-home__tagline">An open&#8209;source, GPU&#8209;accelerated first&#8209;order solver for large&#8209;scale linear&nbsp;programming.</span><br>
-Supports NVIDIA GPUs via CUDA and AMD GPUs via ROCm.
+<div class="cupdlpx-home__problem" markdown>
 
-<div class="cupdlpx-home__actions">
-  <a class="md-button md-button--primary" href="getting-started/index.html">Get started</a>
-  <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
+$$
+\begin{aligned}
+\operatorname*{minimize}_{x\in\mathbb R^n}\quad
+  & c^\top x \\[0.6em]
+\text{subject to}\quad
+  & \ell_c \le Ax \le u_c \\[0.3em]
+  & \ell_v \le x \le u_v
+\end{aligned}
+$$
+
+<svg class="cupdlpx-home__region" viewBox="0 0 240 208" fill="none" role="img"
+     aria-label="The objective line touches the feasible region at the optimal vertex x*. The arrow points in the direction of decreasing objective value, −c.">
+  <defs>
+    <linearGradient id="region-fill" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop stop-color="currentColor" stop-opacity=".04"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".22"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 180H195 M188 175L195 180 188 185 M26 196V9 M21 16L26 9 31 16"
+        stroke="var(--cupdlpx-ink-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+  <polygon points="26,180 26,90 71,45 161,90 116,180" fill="url(#region-fill)"
+           stroke="currentColor" stroke-width="1.8" stroke-opacity=".85"/>
+  <g transform="translate(161 90)" color="var(--cupdlpx-objective)" fill="currentColor">
+    <path d="M-64 -64 50 50" stroke="currentColor" stroke-dasharray="6 6"
+          stroke-width="1.9" stroke-linecap="round" opacity=".8"/>
+    <path d="M-23 -29 5 -57" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+    <path d="M12 -64 -1 -59 5 -57 7 -51Z"/>
+    <circle r="12" opacity=".13"/>
+    <circle r="6" stroke="var(--md-default-bg-color)" stroke-width="2"/>
+    <text x="11" y="-7" font-family="KaTeX_Math, serif" font-style="italic" font-size="21">x<tspan dy="-7" font-size="14">∗</tspan></text>
+    <text x="-37" y="-50" font-family="KaTeX_Main, serif" font-size="20">−<tspan font-family="KaTeX_Math, serif" font-style="italic">c</tspan></text>
+  </g>
+</svg>
+
 </div>
 
 <div class="cupdlpx-home__install" markdown>
 
-**Python 3.11+** · Linux (x86_64 or aarch64) · NVIDIA CUDA 13
+=== "Python (pip)"
 
-```bash
-pip install cupdlpx
-```
+    ```bash
+    pip install cupdlpx
+    ```
 
-[CUDA 12](guides/python.md#cuda-12) ·
-[AMD ROCm](guides/python.md#build-from-source) ·
-[conda-forge](guides/python.md#conda-forge) ·
-[Julia](guides/julia.md) · [C library](guides/c-api.md) ·
-[CLI](guides/command-line.md)
+=== "Conda"
 
-</div>
+    ```bash
+    conda install -c conda-forge cupdlpx
+    ```
+
+=== "Julia"
+
+    ```julia
+    import Pkg; Pkg.add("CuPDLPx")
+    ```
 
 </div>
 
 </section>
 
-<section class="cupdlpx-home__highlights" markdown>
+<section class="cupdlpx-home__features" markdown>
 
-<div class="cupdlpx-home__grid" markdown>
+## Features
 
-<div class="cupdlpx-home__card" markdown>
+-   [:lucide-cpu: GPU acceleration](implementation/gpu-backends.md)
 
-### Restarted Halpern PDHG
+    Uses fused kernels and graph replay on CUDA and ROCm.
 
-Reflected Halpern updates, fixed-point-error adaptive restarts, PID-controlled
-primal weights, and active-set step size boosting.
+-   [:lucide-waypoints: Restarted Halpern PDHG](algorithm/base-algorithm.md)
 
-[Algorithm overview](algorithm/index.md)
+    Uses sparse matrix–vector products and projections at each step.
 
-</div>
+-   [:lucide-square-terminal: Interfaces](getting-started/index.md#interfaces)
 
-<div class="cupdlpx-home__card" markdown>
+    Provides Python, Julia (JuMP), C, and command-line interfaces.
 
-### Built for modern GPUs
+-   [:lucide-history: Warm starts](guides/python.md#warm-start)
 
-cuPDLPx keeps sparse matrices and iterates on the GPU. Fused kernels reduce
-memory traffic, and CUDA or HIP Graphs reduce launch overhead.
+    Accepts primal or dual values from a previous solve.
 
-[Implementation](implementation/index.md)
+-   [:lucide-shield-alert: Infeasibility detection](algorithm/termination.md#infeasibility-detection)
 
-</div>
+    Provides robust detection of primal and dual infeasibility.
 
-<div class="cupdlpx-home__card" markdown>
+-   [:lucide-crosshair: Feasibility polishing](algorithm/feasibility-polishing.md)
 
-### Python, Julia, C, and the CLI
+    Offers an optional final pass to reduce primal and dual residuals.
 
-All four interfaces support PSLP presolve, ray-based infeasibility detection,
-and optional feasibility polishing.
-
-[Get started](getting-started/index.md)
-
-</div>
-
-<div class="cupdlpx-home__card" markdown>
-
-### Research and citation
-
-Apache 2.0 licensed, backed by our computational and theoretical papers on
-restarted Halpern PDHG for linear programming.
-
-[Papers & citation](citation.md) · [GitHub](https://github.com/MIT-Lu-Lab/cuPDLPx)
-
-</div>
-
+<div class="cupdlpx-home__actions">
+  <a class="md-button md-button--primary" href="getting-started/index.html">Get started</a>
+  <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
 </div>
 
 </section>
