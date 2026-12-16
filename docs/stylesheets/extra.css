@@ -8,13 +8,13 @@ body:has(.cupdlpx-home) {
   --cupdlpx-ink-strong: hsl(218 40% 12%);
   --cupdlpx-ink: hsl(218 28% 24%);
   --cupdlpx-ink-muted: hsl(218 18% 40%);
-  --cupdlpx-objective: #c4500a;
   --cupdlpx-space-xs: 0.25rem;
   --cupdlpx-space-sm: 0.5rem;
   --cupdlpx-space-md: 1rem;
   --cupdlpx-space-lg: 1.5rem;
+  --cupdlpx-space-xl: 2rem;
   --cupdlpx-rule: color-mix(in srgb, var(--cupdlpx-ink) 14%, transparent);
-  --md-typeset-a-color: #205dc1;
+  --md-typeset-a-color: #165bb8;
   --md-accent-fg-color: var(--md-typeset-a-color);
   background: var(--md-default-bg-color);
 }
@@ -23,8 +23,7 @@ body[data-md-color-scheme="slate"]:has(.cupdlpx-home) {
   --cupdlpx-ink-strong: hsl(215 25% 94%);
   --cupdlpx-ink: hsl(215 20% 84%);
   --cupdlpx-ink-muted: hsl(215 14% 66%);
-  --cupdlpx-objective: #ffab6b;
-  --md-typeset-a-color: #8db9ff;
+  --md-typeset-a-color: #82b1ff;
 }
 
 body:has(.cupdlpx-home) .md-header:not(.md-header--shadow),
@@ -70,6 +69,9 @@ body:has(.cupdlpx-home) .md-footer__inner {
 
 .md-typeset .cupdlpx-home {
   color: var(--cupdlpx-ink);
+  margin: 0 auto;
+  max-width: 61rem;
+  width: calc(100% - 3rem);
 }
 
 .md-typeset .cupdlpx-home a {
@@ -80,85 +82,32 @@ body:has(.cupdlpx-home) .md-footer__inner {
   display: none;
 }
 
-.md-typeset .cupdlpx-home__hero,
-.md-typeset .cupdlpx-home__features {
-  box-sizing: border-box;
-  margin: 0 auto;
-  max-width: 52rem;
-  width: calc(100% - 3rem);
-}
-
 .md-typeset .cupdlpx-home__hero {
-  align-items: center;
-  column-gap: clamp(1.5rem, 5vw, 3rem);
-  display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  padding-block: clamp(2.5rem, 4.5vw, 3.5rem);
+  padding-block: clamp(3rem, 5vh, 4rem) 3rem;
 }
 
 .md-typeset .cupdlpx-home__hero h1 {
-  align-self: end;
   color: var(--cupdlpx-ink-strong);
-  font-size: clamp(2.8rem, 4.6vw, 3.4rem);
+  font-size: clamp(2.25rem, 3.5vw, 3.2rem);
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.07;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
   margin: 0;
+  max-width: none;
+  text-wrap: balance;
 }
 
 .md-typeset .cupdlpx-home__hero > p {
   color: var(--cupdlpx-ink-muted);
-  font-size: clamp(0.9rem, 1.55vw, 1rem);
-  line-height: 1.5;
-  margin: 0.8rem 0 0;
-  max-width: 23.5rem;
-  text-wrap: balance;
-}
-
-.md-typeset .cupdlpx-home__problem {
-  align-items: center;
-  color: var(--cupdlpx-ink-strong);
-  display: grid;
-  gap: 0.6rem;
-  grid-area: 1 / 2 / span 4;
-  grid-template-columns: minmax(0, 1fr);
-  justify-self: center;
-  width: clamp(11rem, 19vw, 12.5rem);
-}
-
-.md-typeset .cupdlpx-home__problem > p {
-  grid-row: 1;
-  margin: 0;
-}
-
-/* Scale the equation to its own column, without Zensical's scroll gutters. */
-.md-typeset .cupdlpx-home__problem .arithmatex {
-  container-type: inline-size;
-  margin: 0;
-}
-
-.md-typeset .cupdlpx-home__problem .arithmatex > span {
-  padding: 0;
-  width: auto;
-}
-
-.md-typeset .cupdlpx-home__problem .arithmatex .katex-display {
-  font-size: min(1.08em, 7.4cqi);
-  margin: 0;
-}
-
-.cupdlpx-home__region {
-  color: var(--md-typeset-a-color);
-  display: block;
-  width: 100%;
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 1.55;
+  margin: var(--cupdlpx-space-lg) 0 0;
+  max-width: none;
 }
 
 .md-typeset .cupdlpx-home__install {
-  align-self: start;
-  margin-top: 0.9rem;
+  margin-top: var(--cupdlpx-space-md);
   max-width: 23.5rem;
-  text-align: left;
-  width: 100%;
 }
 
 .md-typeset .cupdlpx-home__install .tabbed-set,
@@ -202,14 +151,13 @@ body:has(.cupdlpx-home) .md-footer__inner {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
-  justify-content: flex-start;
-  margin: 1.35rem 0 0;
+  gap: var(--cupdlpx-space-md);
+  margin: var(--cupdlpx-space-xl) 0 0;
 }
 
 .md-typeset .cupdlpx-home__actions .md-button {
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 0.25rem;
   color: var(--cupdlpx-ink);
   margin: 0;
   padding: var(--cupdlpx-space-sm) var(--cupdlpx-space-md);
@@ -217,12 +165,12 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 .md-typeset .cupdlpx-home__actions .md-button--primary {
-  background: var(--md-typeset-a-color);
+  background: var(--cupdlpx-ink-strong);
   color: var(--md-default-bg-color);
 }
 
 .md-typeset .cupdlpx-home__actions .md-button--primary:hover {
-  background: color-mix(in srgb, var(--md-typeset-a-color) 75%, var(--cupdlpx-ink-strong));
+  background: var(--cupdlpx-ink);
   color: var(--md-default-bg-color);
 }
 
@@ -330,44 +278,12 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 @media screen and (max-width: 49em) {
-  .md-typeset .cupdlpx-home__hero,
-  .md-typeset .cupdlpx-home__features {
+  .md-typeset .cupdlpx-home {
     width: calc(100% - 2rem);
   }
 
   .md-typeset .cupdlpx-home__hero {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 26rem;
-    padding-block: var(--cupdlpx-space-lg);
-    text-align: center;
-  }
-
-  .md-typeset .cupdlpx-home__hero h1 {
-    font-size: 2.34rem;
-  }
-
-  .md-typeset .cupdlpx-home__hero > p {
-    font-size: 0.87rem;
-    margin-top: var(--cupdlpx-space-sm);
-    max-width: none;
-  }
-
-  .md-typeset .cupdlpx-home__problem {
-    gap: var(--cupdlpx-space-sm);
-    grid-area: auto;
-    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
-    margin: var(--cupdlpx-space-lg) auto var(--cupdlpx-space-md);
-    max-width: 22rem;
-    width: 100%;
-  }
-
-  .md-typeset .cupdlpx-home__problem > p {
-    grid-row: auto;
-  }
-
-  .md-typeset .cupdlpx-home__install {
-    margin: 0 auto;
-    max-width: 22rem;
+    padding-block: 3rem;
   }
 
   .md-typeset .cupdlpx-home__install pre > code {
@@ -377,8 +293,7 @@ body:has(.cupdlpx-home) .md-footer__inner {
 
   .md-typeset .cupdlpx-home__actions {
     gap: var(--cupdlpx-space-sm);
-    justify-content: center;
-    margin-top: var(--cupdlpx-space-md);
+    margin-top: var(--cupdlpx-space-lg);
   }
 
   .md-typeset .cupdlpx-home__actions .md-button {
@@ -395,6 +310,10 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 @media screen and (max-width: 36em) {
+  .md-typeset .cupdlpx-home__hero h1 {
+    font-size: clamp(1.9rem, 12vw, 2.25rem);
+  }
+
   .md-typeset .cupdlpx-home__features ul {
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--cupdlpx-space-md);
