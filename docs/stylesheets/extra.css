@@ -8,6 +8,7 @@ body:has(.cupdlpx-home) {
   --cupdlpx-ink-strong: hsl(218 40% 12%);
   --cupdlpx-ink: hsl(218 28% 24%);
   --cupdlpx-ink-muted: hsl(218 18% 40%);
+  --cupdlpx-primary-bg: #205dc1;
   --cupdlpx-space-xs: 0.25rem;
   --cupdlpx-space-sm: 0.5rem;
   --cupdlpx-space-md: 1rem;
@@ -23,6 +24,7 @@ body[data-md-color-scheme="slate"]:has(.cupdlpx-home) {
   --cupdlpx-ink-strong: hsl(215 25% 94%);
   --cupdlpx-ink: hsl(215 20% 84%);
   --cupdlpx-ink-muted: hsl(215 14% 66%);
+  --cupdlpx-primary-bg: #8db9ff;
   --md-typeset-a-color: #82b1ff;
 }
 
@@ -83,7 +85,14 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 .md-typeset .cupdlpx-home__hero {
+  display: grid;
+  grid-template-columns: min(100%, 23.5rem) minmax(0, 1fr);
   padding-block: clamp(3rem, 5vh, 4rem) 3rem;
+}
+
+.md-typeset .cupdlpx-home__hero > h1,
+.md-typeset .cupdlpx-home__hero > p {
+  grid-column: 1 / -1;
 }
 
 .md-typeset .cupdlpx-home__hero h1 {
@@ -106,8 +115,8 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 .md-typeset .cupdlpx-home__install {
+  grid-column: 1;
   margin-top: var(--cupdlpx-space-md);
-  max-width: 23.5rem;
 }
 
 .md-typeset .cupdlpx-home__install .tabbed-set,
@@ -152,6 +161,7 @@ body:has(.cupdlpx-home) .md-footer__inner {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cupdlpx-space-md);
+  grid-column: 1;
   margin: var(--cupdlpx-space-xl) 0 0;
 }
 
@@ -165,12 +175,12 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 .md-typeset .cupdlpx-home__actions .md-button--primary {
-  background: var(--cupdlpx-ink-strong);
+  background: var(--cupdlpx-primary-bg);
   color: var(--md-default-bg-color);
 }
 
 .md-typeset .cupdlpx-home__actions .md-button--primary:hover {
-  background: var(--cupdlpx-ink);
+  background: color-mix(in srgb, var(--cupdlpx-primary-bg) 75%, var(--cupdlpx-ink-strong));
   color: var(--md-default-bg-color);
 }
 
@@ -203,6 +213,18 @@ body:has(.cupdlpx-home) .md-footer__inner {
   .cupdlpx-home__actions
   .md-button:not(.md-button--primary):hover::after {
   transform: translateX(0.15rem);
+}
+
+/* Center the LP beside the install tabs and actions. */
+.md-typeset .cupdlpx-home__hero > .arithmatex {
+  align-self: center;
+  grid-area: 3 / 2 / span 2;
+  margin: var(--cupdlpx-space-md) 0 0;
+}
+
+.md-typeset .cupdlpx-home__hero .katex-display {
+  font-size: 1.1em;
+  margin: 0;
 }
 
 .md-typeset .cupdlpx-home__features {
@@ -268,6 +290,12 @@ body:has(.cupdlpx-home) .md-footer__inner {
     inset-inline-end: var(--cupdlpx-space-md);
     margin-inline-start: 0;
     transform: none;
+  }
+}
+
+@media screen and (width < 59em) {
+  .md-typeset .cupdlpx-home__hero > .arithmatex {
+    display: none;
   }
 }
 

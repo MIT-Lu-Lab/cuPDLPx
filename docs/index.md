@@ -41,6 +41,16 @@ An open&#8209;source, GPU&#8209;accelerated first&#8209;order solver for large&#
   <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
 </div>
 
+$$
+\begin{aligned}
+\operatorname*{minimize}_{x\in\mathbb R^n}\quad
+  & c^\top x \\[0.6em]
+\text{subject to}\quad
+  & \ell_c \le Ax \le u_c \\[0.45em]
+  & \ell_v \le x \le u_v
+\end{aligned}
+$$
+
 </section>
 
 <section class="cupdlpx-home__features" markdown>
@@ -67,9 +77,9 @@ An open&#8209;source, GPU&#8209;accelerated first&#8209;order solver for large&#
 
     Provides robust detection of primal and dual infeasibility.
 
--   [:lucide-crosshair: Feasibility polishing](algorithm/feasibility-polishing.md)
+-   [:lucide-trending-up: Active-set step size boost](algorithm/step-size.md#active-set-step-size-boost)
 
-    Offers an optional final pass to reduce primal and dual residuals.
+    Uses active-set information to enable larger PDHG steps near convergence.
 
 </section>
 
