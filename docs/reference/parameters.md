@@ -177,16 +177,16 @@ Residuals are evaluated in the unscaled model; when
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `InfeasibilityDetection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
-    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
+    | `InfeasibleTol` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. |
+    | `InfeasibleRayObjectiveMargin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. |
 
 === "C and Julia"
 
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `infeasibility_detection` | `true` | boolean<br>`false`, `true` | Look for primal and dual infeasibility certificates. |
-    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
-    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
+    | `eps_infeasible_relative` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. |
+    | `infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. |
 
     In C, `eps_infeasible_relative` and `infeasible_ray_objective_margin` are
     fields of `params.termination_criteria`; `infeasibility_detection` lives
@@ -197,8 +197,8 @@ Residuals are evaluated in the unscaled model; when
     | Parameter | Default | Type and range | Description |
     | --- | --- | --- | --- |
     | `--no_infeasibility_detection` | Not passed | flag | Disable infeasibility detection (enabled by default). |
-    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. Set to `0` to disable infeasibility detection. |
-    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. Set to `0` to check only its sign. |
+    | `--eps_infeasible` | `1e-8` | float<br>$[0,\infty)$ | Maximum relative violation for an accepted ray certificate. |
+    | `--infeasible_ray_objective_margin` | `1e-8` | float<br>$[0,\infty)$ | Minimum relative margin to guard against cancellation in the ray objective. |
 
 cuPDLPx checks ray certificates on the preconditioned problem. Row and
 column equilibration can reduce sensitivity to input scaling. See

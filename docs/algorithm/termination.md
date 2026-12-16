@@ -6,7 +6,7 @@ description: Optimality conditions, infeasibility detection, dual-slack recovery
 
 cuPDLPx checks optimality using relative primal and dual residuals and the
 primal–dual gap. These quantities are evaluated on the unscaled LP, after
-presolve if enabled. The formulas below use the default $\ell_2$ norm.
+presolve if enabled. The optimality tests use the $\ell_2$ norm by default.
 Selecting $\ell_\infty$ replaces the norms in both residual numerators
 and denominators.
 
@@ -68,163 +68,83 @@ primal–dual gap at the PDHG iterate $\widehat x^{k+1}$. The returned dual
 slacks are computed separately from $c-A^\top y$, with each component
 restricted to the sign permitted by its variable bounds.
 
-## Unscaling
-
-The iterations and dual-slack recovery use the
-[scaled LP](preconditioning.md), with $\widetilde A=D_1AD_2$ and
-$\widetilde c=\theta_cD_2c$. The variables map to the unscaled LP as
-
-$$
-x=\theta_b^{-1}D_2\widetilde x,
-\qquad
-y=\theta_c^{-1}D_1\widetilde y,
-\qquad
-r=\theta_c^{-1}D_2^{-1}\widetilde r.
-$$
-
-Residuals are unscaled before taking norms:
-
-$$
-\begin{aligned}
-Ax-\operatorname{proj}_{[\ell_c,u_c]}(Ax)
-&=\theta_b^{-1}D_1^{-1}
-\Bigl(\widetilde A\widetilde x
--\operatorname{proj}_{[\widetilde\ell_c,\widetilde u_c]}
-(\widetilde A\widetilde x)\Bigr),\\[0.4em]
-c-A^\top y-r
-&=\theta_c^{-1}D_2^{-1}
-\bigl(\widetilde c-\widetilde A^\top\widetilde y-\widetilde r\bigr).
-\end{aligned}
-$$
-
-The objective values are recovered from
-$c^\top x=(\theta_b\theta_c)^{-1}\,\widetilde c^{\,\top}\widetilde x$ and its
-dual counterpart. The denominators $1+\lVert b\rVert_2$ and
-$1+\lVert c\rVert_2$ use the unscaled data. When presolve is enabled,
-[postsolve](presolve.md#postsolve) then recovers the original model's
-solution vectors.
-
 ## Infeasibility detection
 
-When an LP is primal or dual infeasible, PDHG iterates diverge along the
-infimal displacement vector, whose primal and dual components yield Farkas
-infeasibility certificates<sup>[\[2\]](#ref-applegate-infeas),[\[3\]](#ref-lu-yang)</sup>.
-cuPDLPx detects infeasibility directly from the iterates without a separate
-phase-one solve.
+On an infeasible LP, PDHG iterates can diverge along a direction that
+certifies infeasibility<sup>[\[2\]](#ref-applegate-infeas),[\[3\]](#ref-lu-yang)</sup>.
+At each termination check, cuPDLPx tests three candidate rays on the
+[preconditioned LP](preconditioning.md)<sup>[\[1\], §3.8](#ref-cupdlpx)</sup>.
 
-### Candidate directions
+### Candidate rays
 
-At each termination check, cuPDLPx forms three candidate directions from the
-scaled iterates, where $z=(x^{n,k},y^{n,k})$,
-$\widehat z=(\widehat x^{n,k+1},\widehat y^{n,k+1})$ is the PDHG iterate, and
-$z^0=(x^{n,0},y^{n,0})$ is the epoch anchor:
+Let $z=(x^{n,k},y^{n,k})$ be the current iterate, $\widehat z$ its
+[PDHG update](base-algorithm.md#pdhg), and $z^0=(x^{n,0},y^{n,0})$ the
+anchor of the current epoch. The three candidates are
 
-- the single-step difference $\widehat z - z$,
-- the PDHG iterate $\widehat z$, and
-- the epoch displacement $\widehat z - z^0$.
-
-The primal component of each candidate is projected onto the variable-bound
-recession cone ($d_j\ge 0$ when $\ell_{v,j}>-\infty$, $d_j\le 0$ when
-$u_{v,j}<\infty$, so $d_j=0$ when both bounds are finite) to test for dual
-infeasibility. The dual component is projected onto $\mathcal Y$ (the
-[dual sign cone](index.md#dual-problem)) to test for primal infeasibility.
+- $\widehat z-z$, the fixed-point difference,
+- $\widehat z$, the PDHG iterate, and
+- $\widehat z-z^0$, the displacement from the epoch anchor.
 
 ### Ray certificates
 
-The certificates are checked on the **rescaled** LP
-$(\widetilde A,\widetilde c,\widetilde\ell_c,\widetilde u_c,\widetilde\ell_v,\widetilde u_v)$
-after preconditioning. Let $\varepsilon_{\mathrm{infeas}}$ be
-[`eps_infeasible_relative`](../reference/parameters.md#infeasibility-detection)
-(default `1e-8`) and $\delta$ be
-[`infeasible_ray_objective_margin`](../reference/parameters.md#infeasibility-detection)
-(default `1e-8`).
+The primal and dual infeasibility tests are based on Farkas’ lemma.
+For each candidate $(x,y)$, cuPDLPx projects the ray components onto
+their sign constraints.
 
-- **Dual infeasibility (primal ray $\widetilde d$).** Define the row violation
+$\bar x=\operatorname{proj}_{\mathcal X^\infty}(x),$
+$\bar y=\operatorname{proj}_{\mathcal Y}(y),$
+$\bar r=\operatorname{proj}_{\mathcal R}(-A^\top\bar y).$
+{: .ray-projections }
 
-    $$
-    v_i(\widetilde A\widetilde d)
-    =\mathbf 1_{\{\widetilde\ell_{c,i}>-\infty\}}\max\bigl(-(\widetilde A\widetilde d)_i,0\bigr)
-    +\mathbf 1_{\{\widetilde u_{c,i}<\infty\}}\max\bigl((\widetilde A\widetilde d)_i,0\bigr).
-    $$
+Here $\mathcal X^\infty$ and $\mathcal S^\infty$ are the recession cones
+of the [variable and constraint sets](index.md#primal-problem), and
+$\mathcal Y$ and $\mathcal R$ are the [dual and dual-slack domains](index.md#dual-problem).
 
-    The ray certifies dual infeasibility when
+<div class="ray-criteria" markdown>
 
-    $$
-    -\widetilde c^{\,\top}\widetilde d > 0,
-    \qquad
-    -\widetilde c^{\,\top}\widetilde d \ge \delta\,|\widetilde c|^{\top}|\widetilde d|,
-    \qquad
-    \frac{\max_i v_i(\widetilde A\widetilde d)}{\max_i (|\widetilde A|\,|\widetilde d|)_i}
-    \le \varepsilon_{\mathrm{infeas}}.
-    $$
+**Primal infeasibility.** cuPDLPx stops if any dual ray $(\bar y,\bar r)$
+has a strictly positive objective and satisfies both inequalities.
 
-- **Primal infeasibility (dual ray $\widetilde y$, with $\widetilde r=-\widetilde A^\top\widetilde y$).**
-    Define the dual-slack sign violation against $\mathcal R$:
+$$
+\begin{gathered}
+\frac{\lVert A^\top\bar y+\bar r\rVert_\infty}
+     {\lVert |A|^\top|\bar y|\rVert_\infty}
+\le\varepsilon_{\mathrm{infeas}},\\[1em]
+\frac{-p(-\bar y;\ell_c,u_c)-p(-\bar r;\ell_v,u_v)}
+     {p(-\bar y;-|\ell_c|,|u_c|)+p(-\bar r;-|\ell_v|,|u_v|)}
+\ge\delta_{\mathrm{infeas}}.
+\end{gathered}
+$$
 
-    $$
-    w_j(\widetilde r)
-    =\mathbf 1_{\{\widetilde\ell_{v,j}=-\infty\}}\max(\widetilde r_j,0)
-    +\mathbf 1_{\{\widetilde u_{v,j}=\infty\}}\max(-\widetilde r_j,0),
-    $$
+**Dual infeasibility.** cuPDLPx stops if any primal ray $\bar x$ has a
+strictly negative objective and satisfies both inequalities.
 
-    and the dual-ray objective and its absolute-term sum over finite bounds:
+$$
+\begin{gathered}
+\frac{\lVert A\bar x-\operatorname{proj}_{\mathcal S^\infty}(A\bar x)\rVert_\infty}
+     {\lVert |A|\,|\bar x|\rVert_\infty}
+\le\varepsilon_{\mathrm{infeas}},\\[1em]
+\frac{-c^\top\bar x}{|c|^\top|\bar x|}
+\ge\delta_{\mathrm{infeas}}.
+\end{gathered}
+$$
 
-    $$
-    \begin{aligned}
-    \Omega(\widetilde y)
-    &=\sum_{i:\,\widetilde\ell_{c,i}>-\infty}\widetilde\ell_{c,i}\widetilde y_i^+
-    -\sum_{i:\,\widetilde u_{c,i}<\infty}\widetilde u_{c,i}\widetilde y_i^-
-    +\sum_{j:\,\widetilde\ell_{v,j}>-\infty}\widetilde\ell_{v,j}\widetilde r_j^+
-    -\sum_{j:\,\widetilde u_{v,j}<\infty}\widetilde u_{v,j}\widetilde r_j^-,\\
-    \Omega_{\mathrm{abs}}(\widetilde y)
-    &=\sum_{i:\,\widetilde\ell_{c,i}>-\infty}\lvert\widetilde\ell_{c,i}\widetilde y_i^+\rvert
-    +\sum_{i:\,\widetilde u_{c,i}<\infty}\lvert\widetilde u_{c,i}\widetilde y_i^-\rvert
-    +\sum_{j:\,\widetilde\ell_{v,j}>-\infty}\lvert\widetilde\ell_{v,j}\widetilde r_j^+\rvert
-    +\sum_{j:\,\widetilde u_{v,j}<\infty}\lvert\widetilde u_{v,j}\widetilde r_j^-\rvert,
-    \end{aligned}
-    $$
+</div>
 
-    where $t^+=\max(t,0)$ and $t^-=\max(-t,0)$ componentwise. The ray certifies
-    primal infeasibility when
+The first inequality limits the relative constraint violation. A zero
+denominator requires zero violation. The second guards against cancellation
+by comparing the objective magnitude with the sum of its absolute terms.
+Absolute values are taken entrywise, and terms with infinite bounds are omitted.
 
-    $$
-    \Omega(\widetilde y) > 0,
-    \qquad
-    \Omega(\widetilde y) \ge \delta\,\Omega_{\mathrm{abs}}(\widetilde y),
-    \qquad
-    \frac{\max_j w_j(-\widetilde A^\top\widetilde y)}{\max_j (|\widetilde A^\top|\,|\widetilde y|)_j}
-    \le \varepsilon_{\mathrm{infeas}}.
-    $$
-
-The ratio in the last condition of each test is the **certificate error**.
-A zero denominator yields certificate error $0$ when the numerator is $0$
-and $+\infty$ otherwise. For a fixed candidate, multiplying
-the objective by a positive constant leaves the certificate test unchanged.
-Row and column equilibration reduces the risk that a large row or column
-masks a violation elsewhere. This can still happen because the maximum
-violation and the maximum ray activity can occur at different indices.
-
-The objective margin $\delta$ reduces the risk of a false sign test due to
-numerical cancellation. Setting $\delta=0$ reduces the objective check to a
-strict sign test.
-
-### Candidate selection and reported statistics
-
-On each side, cuPDLPx selects the candidate that passes its objective margin
-with the smallest certificate error (or the first candidate if none passes).
-At each check, optimality is tested before primal infeasibility, which is
-tested before dual infeasibility. Disabling
+Both tolerances default to `1e-8`. Set
 [`infeasibility_detection`](../reference/parameters.md#infeasibility-detection)
-or setting `eps_infeasible_relative` to `0` skips candidate evaluation and
-avoids storing $|\widetilde A|$ and $|\widetilde A^\top|$ on the GPU.
+to `false` to disable these checks.
 
-For the selected candidate, the solver undoes the scaling, divides the ray
-by its $\ell_\infty$ norm, and reports the resulting maximum violation and
-objective (`MaxPrimalRayInfeas`, `PrimalRayLinObj`,
-`MaxDualRayInfeas`, and `DualRayObj` in Python; `max_primal_ray_infeasibility`,
-`primal_ray_linear_objective`, `max_dual_ray_infeasibility`, and
-`dual_ray_objective` in C). For maximization problems, the reported ray
-objectives are negated to match the original objective sense.
+For each side, cuPDLPx selects the ray with the smallest relative violation
+among those that pass the objective test. If none passes, it selects the
+first candidate. The
+[reported statistics](../getting-started/results.md#infeasibility-certificates)
+use the unscaled ray normalized to unit $\ell_\infty$ norm.
 
 ## Check frequency
 

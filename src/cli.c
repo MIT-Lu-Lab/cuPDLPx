@@ -217,15 +217,11 @@ void print_usage(const char *prog_name)
             "      --eps_feas_polish <tolerance>   Relative feasibility "
             "polish tolerance (default: 1e-6).\n");
     fprintf(stderr,
-            "      --eps_infeasible <tolerance>    Infeasibility detection tolerance: "
-            "largest relative\n"
-            "                                      constraint residual of an accepted ray "
-            "certificate (default: 1e-8; 0 also disables detection).\n");
+            "      --eps_infeasible <tolerance>    Maximum relative violation for an accepted ray\n"
+            "                                      certificate (default: 1e-8).\n");
     fprintf(stderr,
             "      --infeasible_ray_objective_margin <margin>\n"
-            "                                      Relative margin the objective term of a ray must clear\n"
-            "                                      to count as a certificate (default: 1e-8; 0 is a "
-            "plain sign test).\n");
+            "                                      Minimum relative margin for the ray objective (default: 1e-8).\n");
     fprintf(stderr,
             "      --opt_norm <norm_type>          "
             "Norm for optimality criteria: l2 or linf (default: l2).\n");
