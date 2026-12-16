@@ -74,6 +74,11 @@ $$
 
 </div>
 
+<div class="cupdlpx-home__actions">
+  <a class="md-button md-button--primary" href="getting-started/index.html">Get started</a>
+  <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
+</div>
+
 </section>
 
 <section class="cupdlpx-home__features" markdown>
@@ -103,11 +108,6 @@ $$
 -   [:lucide-crosshair: Feasibility polishing](algorithm/feasibility-polishing.md)
 
     Offers an optional final pass to reduce primal and dual residuals.
-
-<div class="cupdlpx-home__actions">
-  <a class="md-button md-button--primary" href="getting-started/index.html">Get started</a>
-  <a class="md-button" href="algorithm/index.html">Algorithm overview</a>
-</div>
 
 </section>
 

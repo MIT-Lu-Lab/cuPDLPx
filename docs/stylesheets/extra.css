@@ -13,7 +13,6 @@ body:has(.cupdlpx-home) {
   --cupdlpx-space-sm: 0.5rem;
   --cupdlpx-space-md: 1rem;
   --cupdlpx-space-lg: 1.5rem;
-  --cupdlpx-space-xl: 2rem;
   --cupdlpx-rule: color-mix(in srgb, var(--cupdlpx-ink) 14%, transparent);
   --md-typeset-a-color: #205dc1;
   --md-accent-fg-color: var(--md-typeset-a-color);
@@ -93,15 +92,16 @@ body:has(.cupdlpx-home) .md-footer__inner {
   align-items: center;
   column-gap: clamp(1.5rem, 5vw, 3rem);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
-  padding-block: clamp(2rem, 4vw, 2.7rem);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  padding-block: clamp(2.5rem, 4.5vw, 3.5rem);
 }
 
 .md-typeset .cupdlpx-home__hero h1 {
+  align-self: end;
   color: var(--cupdlpx-ink-strong);
   font-size: clamp(2.8rem, 4.6vw, 3.4rem);
   font-weight: 700;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.035em;
   line-height: 1.07;
   margin: 0;
 }
@@ -110,7 +110,8 @@ body:has(.cupdlpx-home) .md-footer__inner {
   color: var(--cupdlpx-ink-muted);
   font-size: clamp(0.9rem, 1.55vw, 1rem);
   line-height: 1.5;
-  margin: 0.72rem 0 0;
+  margin: 0.8rem 0 0;
+  max-width: 23.5rem;
   text-wrap: balance;
 }
 
@@ -118,12 +119,15 @@ body:has(.cupdlpx-home) .md-footer__inner {
   align-items: center;
   color: var(--cupdlpx-ink-strong);
   display: grid;
-  gap: clamp(0.5rem, 2vw, 1.5rem);
-  grid-area: 1 / 2 / span 3;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.6rem;
+  grid-area: 1 / 2 / span 4;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: center;
+  width: clamp(11rem, 19vw, 12.5rem);
 }
 
 .md-typeset .cupdlpx-home__problem > p {
+  grid-row: 1;
   margin: 0;
 }
 
@@ -150,7 +154,8 @@ body:has(.cupdlpx-home) .md-footer__inner {
 }
 
 .md-typeset .cupdlpx-home__install {
-  margin-top: var(--cupdlpx-space-md);
+  align-self: start;
+  margin-top: 0.9rem;
   max-width: 23.5rem;
   text-align: left;
   width: 100%;
@@ -197,9 +202,9 @@ body:has(.cupdlpx-home) .md-footer__inner {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--cupdlpx-space-md);
-  justify-content: center;
-  margin: var(--cupdlpx-space-xl) 0 0;
+  gap: 0.8rem;
+  justify-content: flex-start;
+  margin: 1.35rem 0 0;
 }
 
 .md-typeset .cupdlpx-home__actions .md-button {
@@ -254,7 +259,7 @@ body:has(.cupdlpx-home) .md-footer__inner {
 
 .md-typeset .cupdlpx-home__features {
   border-top: 1px solid var(--cupdlpx-rule);
-  padding-block: var(--cupdlpx-space-lg) 2.3rem;
+  padding-block: 1.9rem 2.65rem;
 }
 
 .md-typeset .cupdlpx-home__features h2 {
@@ -309,6 +314,15 @@ body:has(.cupdlpx-home) .md-footer__inner {
   text-decoration: underline;
 }
 
+/* Keep the floating control clear of the homepage content. */
+@media screen and (width > 49em) {
+  body:has(.cupdlpx-home) .md-top {
+    inset-inline-end: var(--cupdlpx-space-md);
+    margin-inline-start: 0;
+    transform: none;
+  }
+}
+
 @media screen and (max-width: 59em) {
   .md-typeset .cupdlpx-home__features ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -335,14 +349,20 @@ body:has(.cupdlpx-home) .md-footer__inner {
   .md-typeset .cupdlpx-home__hero > p {
     font-size: 0.87rem;
     margin-top: var(--cupdlpx-space-sm);
+    max-width: none;
   }
 
   .md-typeset .cupdlpx-home__problem {
+    gap: var(--cupdlpx-space-sm);
     grid-area: auto;
     grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
-    margin: var(--cupdlpx-space-md) auto var(--cupdlpx-space-sm);
+    margin: var(--cupdlpx-space-lg) auto var(--cupdlpx-space-md);
     max-width: 22rem;
     width: 100%;
+  }
+
+  .md-typeset .cupdlpx-home__problem > p {
+    grid-row: auto;
   }
 
   .md-typeset .cupdlpx-home__install {
@@ -357,6 +377,8 @@ body:has(.cupdlpx-home) .md-footer__inner {
 
   .md-typeset .cupdlpx-home__actions {
     gap: var(--cupdlpx-space-sm);
+    justify-content: center;
+    margin-top: var(--cupdlpx-space-md);
   }
 
   .md-typeset .cupdlpx-home__actions .md-button {
@@ -397,6 +419,24 @@ body:has(.cupdlpx-home) .md-footer__inner {
   overflow-x: auto;
   overflow-y: hidden;
   padding-block: 0.05em;
+}
+
+/* Wrap between projections and keep each equation intact. */
+.md-typeset .ray-projections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em 2.5em;
+  justify-content: center;
+  padding-block: 0.4em;
+}
+
+/* Fit the longer objective fraction on narrow screens. */
+.md-typeset .ray-criteria div.arithmatex {
+  container-type: inline-size;
+}
+
+.md-typeset .ray-criteria .katex-display {
+  font-size: clamp(0.82em, 3.85cqi, 1em);
 }
 
 .md-typeset .spmv-highlight,
