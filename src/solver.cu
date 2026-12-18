@@ -337,6 +337,7 @@ static void check_params_validity(const pdhg_parameters_t *params)
     if (cupdlpx_validate_parameters(params, error_message, sizeof(error_message)) != 0)
     {
         fprintf(stderr, "Error: %s.\n", error_message);
+        cupdlpx_gpu_init_wait();
         exit(EXIT_FAILURE);
     }
 }

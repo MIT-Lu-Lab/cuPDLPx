@@ -183,6 +183,11 @@ lp_problem_t *problem = read_mps_file("instance.mps.gz");
 
 Repeated calls have no effect.
 
+The process must not exit while that thread is still running.
+`solve_lp_problem` waits for it before returning. A program that calls
+`cupdlpx_gpu_init_async` and then exits without solving must call
+`cupdlpx_gpu_init_wait` first.
+
 ## Warm starts
 
 To warm-start the solver, disable presolve and provide a primal vector,

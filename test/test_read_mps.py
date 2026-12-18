@@ -13,6 +13,8 @@
 # limitations under the License.
 
 import gzip
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -394,3 +396,18 @@ def test_read_undeclared_row_raises(tmp_path, old, new):
     """
     with pytest.raises(RuntimeError):
         _read_text(tmp_path, "undeclared.mps", MPS_MIN.replace(old, new))
+
+
+@pytest.mark.parametrize("solve", [False, True])
+def test_exit_during_gpu_init(tmp_path, solve):
+    """A process that exits before the background GPU initialization is done must exit cleanly."""
+    path = tmp_path / "presolved.mps"
+    path.write_text(
+        "NAME T\nROWS\n N COST\n G R1\nCOLUMNS\n    X1  COST  1.0  R1  1.0\nRHS\n    RHS  R1  4.0\nENDATA\n"
+    )
+    code = "import sys, cupdlpx\nm = cupdlpx.read(sys.argv[1])\n"
+    if solve:
+        code += "m.optimize()\nassert abs(m.ObjVal - 4.0) < 1e-6\n"
+    for _ in range(3):
+        run = subprocess.run([sys.executable, "-c", code, str(path)], capture_output=True, text=True, timeout=120)
+        assert run.returncode == 0, run.stderr

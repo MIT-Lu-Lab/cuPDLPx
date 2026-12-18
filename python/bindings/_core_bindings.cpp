@@ -929,6 +929,11 @@ PYBIND11_MODULE(_cupdlpx_core, m)
 {
     m.doc() = "cupdlpx core bindings (auto-detect dense/CSR/CSC/COO; initialize default params here)";
 
+    // Python runs its atexit handlers before the C ones, so the CUDA
+    // libraries are still intact while this waits.
+    py::module_::import("atexit").attr("register")(
+        py::cpp_function(&cupdlpx_gpu_init_wait, py::call_guard<py::gil_scoped_release>()));
+
     m.def("get_default_params", &get_default_params_py, "Return default PDHG parameters as a dict");
 
     m.def("validate_params",

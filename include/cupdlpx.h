@@ -46,6 +46,11 @@ extern "C"
        it; calling it before reading the problem overlaps the read as well. */
     void cupdlpx_gpu_init_async(void);
 
+    /* Wait for that thread, if any. The process must not exit while it runs;
+       solve_lp_problem waits before returning, so this is only needed when
+       exiting after cupdlpx_gpu_init_async without a solve. */
+    void cupdlpx_gpu_init_wait(void);
+
     /* Return 0 if params are valid. Otherwise, return nonzero and write the first
        error to error_message when provided. */
     int cupdlpx_validate_parameters(const pdhg_parameters_t *params, char *error_message, size_t error_message_size);
